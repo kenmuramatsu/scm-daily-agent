@@ -1,0 +1,150 @@
+{
+  "feeds": [],
+  "watches": [
+    {
+      "id": "W1",
+      "topic": "原料供給制限",
+      "domains": [
+        "example.invalid"
+      ],
+      "public_query": "北湾原料 出荷制限",
+      "release_query": false,
+      "all_groups": [
+        [
+          "北湾原料"
+        ],
+        [
+          "出荷制限"
+        ]
+      ],
+      "exclude": [
+        "解除",
+        "否定",
+        "見送り"
+      ],
+      "exposure": "原料Rの供給元S1",
+      "target": {
+        "item_id": "R"
+      },
+      "assumption": "SUP1の供給能力を7日間80%減",
+      "span_days": 4,
+      "allow_trial": true,
+      "trial": {
+        "table": "f_resource_capacity",
+        "id": "SUP1",
+        "column": "available_capacity",
+        "factor": 0.2,
+        "days": 7
+      },
+      "owner": "調達"
+    },
+    {
+      "id": "W2",
+      "topic": "原料価格改定",
+      "domains": [
+        "example.invalid"
+      ],
+      "public_query": "北湾原料 値上げ",
+      "release_query": false,
+      "all_groups": [
+        [
+          "北湾原料"
+        ],
+        [
+          "値上げ"
+        ]
+      ],
+      "exclude": [
+        "解除",
+        "否定",
+        "見送り"
+      ],
+      "exposure": "原料Rの変動単価",
+      "target": {
+        "item_id": "R"
+      },
+      "assumption": "当期間の新規買付価格を20%引上げ",
+      "span_days": 4,
+      "allow_trial": true,
+      "trial": {
+        "table": "m_sourcing_option",
+        "id": "SRC1",
+        "column": "unit_price",
+        "factor": 1.2
+      },
+      "owner": "調達"
+    },
+    {
+      "id": "W3",
+      "topic": "販売先の増産",
+      "domains": [
+        "example.invalid"
+      ],
+      "public_query": "東都電子 増産",
+      "release_query": false,
+      "all_groups": [
+        [
+          "東都電子"
+        ],
+        [
+          "増産"
+        ]
+      ],
+      "exclude": [
+        "解除",
+        "否定",
+        "見送り"
+      ],
+      "exposure": "顧客CAの製品A",
+      "target": {
+        "customer_id": "CA",
+        "item_id": "A"
+      },
+      "assumption": "出荷見込みを20%増、受注と相殺",
+      "span_days": 4,
+      "allow_trial": true,
+      "trial": {
+        "table": "f_demand_forecast",
+        "id": "CA",
+        "column": "forecast_qty",
+        "factor": 1.2,
+        "where": {
+          "item_id": "A"
+        }
+      },
+      "owner": "営業"
+    },
+    {
+      "id": "W4",
+      "topic": "事業再編",
+      "domains": [
+        "example.invalid"
+      ],
+      "public_query": "西部工材 事業再編",
+      "release_query": false,
+      "all_groups": [
+        [
+          "西部工材"
+        ],
+        [
+          "事業再編"
+        ]
+      ],
+      "exclude": [
+        "解除",
+        "否定",
+        "見送り"
+      ],
+      "exposure": "顧客CB・製品Bの契約継続性",
+      "target": {
+        "customer_id": "CB",
+        "item_id": "B"
+      },
+      "assumption": "",
+      "span_days": 4,
+      "allow_trial": false,
+      "trial": null,
+      "owner": "事業企画"
+    }
+  ]
+}

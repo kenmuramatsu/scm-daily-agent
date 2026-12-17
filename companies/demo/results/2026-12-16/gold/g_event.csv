@@ -1,0 +1,2 @@
+﻿event_id,detected_at,event_scope,event_type,target_id,description,source_ref,before_value,after_value,status,published,evidence,assumption,watch_id,paths,note
+EV-2026-12-16-001,2026-12-16,INTERNAL,在庫量,R / P1 / L-R,R / P1 / L-R 在庫量 20 → 25,f_inventory.csv,20,25,試算済,,,,,"[""item:R -> operation:A1 -> operation:A2 -> item:A -> customer:CA"",""item:R -> operation:B1 -> item:B -> customer:CB""]",

@@ -1,0 +1,8 @@
+operation_id,item_id,location_id,flow_type,quantity_per_batch,yield_rate,flow_time_offset,alternative_group_id
+A1,R,P1,INPUT,10,,,
+A1,I,P1,OUTPUT,10,,,
+A2,I,P1,INPUT,10,,,
+A2,A,P1,OUTPUT,8,,,
+A2,W,P1,OUTPUT,2,,,
+B1,R,P1,INPUT,10,,,
+B1,B,P1,OUTPUT,10,,,

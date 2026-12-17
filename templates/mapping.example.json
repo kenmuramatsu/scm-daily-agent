@@ -1,0 +1,1 @@
+{"f_sales_order":{"constants":{"currency":"JPY"},"file":"受注明細.csv","rename":{"単価円毎kg":"unit_price","受注明細番号":"sales_order_line_id","注文数量kg":"order_qty"},"scale":{"order_qty":0.001,"unit_price":1000}}}

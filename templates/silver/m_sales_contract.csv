@@ -1,0 +1,1 @@
+contract_id,customer_id,item_id,sales_channel_id,contract_price,currency,min_supply_qty,contract_period,delivery_lead_time,price_revision_condition,penalty_condition,min_supply_qty_remaining_horizon

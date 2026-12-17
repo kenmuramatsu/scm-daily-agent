@@ -1,0 +1,7 @@
+item_id,item_name,item_type,item_group,grade,base_uom,shelf_life_days
+R,基材 R,RAW,RAW,,t,
+R2,代替基材 R2,RAW,RAW,,t,
+I,中間品 I,INTERMEDIATE,INTERMEDIATE,,t,
+W,副産物 W,COPRODUCT,COPRODUCT,,t,
+A,耐熱樹脂 A,PRODUCT,PRODUCT,,t,
+B,光学樹脂 B,PRODUCT,PRODUCT,,t,

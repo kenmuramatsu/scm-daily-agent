@@ -1,0 +1,1 @@
+predecessor_operation_id,successor_operation_id,dependency_type,min_time_lag,max_time_lag,overlap_allowed

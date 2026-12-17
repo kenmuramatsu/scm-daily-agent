@@ -1,0 +1,56 @@
+{
+  "shortage_penalty": 600000,
+  "late_penalty": 45000,
+  "fee_budget_jpy": 2000000,
+  "seconds_per_model": 20,
+  "min_service": 0.8,
+  "max_shortage": 10,
+  "protected_customers": [
+    "CA"
+  ],
+  "approval_over_jpy": 400000,
+  "options": [
+    {
+      "id": "ALT",
+      "short": "代替原料",
+      "label": "認定済み代替原料R2の使用を許可",
+      "owner": "調達・品質保証",
+      "type": "SUBSTITUTION",
+      "ids": [
+        "SUB1",
+        "SUB2"
+      ],
+      "fee_jpy": 120000,
+      "eligible": true
+    },
+    {
+      "id": "EXT",
+      "short": "追加稼働",
+      "label": "反応設備の稼働枠を初日から4日間、毎日8時間追加",
+      "owner": "生産管理",
+      "type": "EXTRA_CAPACITY",
+      "resource_id": "REACTOR",
+      "days": 4,
+      "offset": 0,
+      "increment": 8,
+      "approved_max": 24,
+      "fee_jpy": 460000,
+      "eligible": true
+    },
+    {
+      "id": "SHIP",
+      "short": "臨時輸送",
+      "label": "製品の臨時輸送枠を4日間確保",
+      "owner": "物流",
+      "type": "EXTRA_CAPACITY",
+      "resource_id": "TRUCK",
+      "days": 4,
+      "offset": 3,
+      "increment": 20,
+      "approved_max": 80,
+      "fee_jpy": 150000,
+      "eligible": true
+    }
+  ],
+  "exclusive_groups": []
+}

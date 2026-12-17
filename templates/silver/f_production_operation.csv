@@ -1,0 +1,1 @@
+production_order_id,operation_instance_id,operation_id,planned_start_at,planned_end_at,actual_start_at,actual_end_at,remaining_qty,status

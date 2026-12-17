@@ -1,0 +1,2 @@
+snapshot_at,item_id,location_id,lot_id,on_hand_qty,reserved_qty,inventory_status,expiry_date,route_id,origin_location_id
+2026-12-17T00:00:00,R,P1,L-R,20,0,AVAILABLE,,,

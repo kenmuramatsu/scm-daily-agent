@@ -1,0 +1,14 @@
+{
+  "company_id": "",
+  "name": "",
+  "sample": false,
+  "uom": "t",
+  "horizon_days": 14,
+  "external_mode": "inbox",
+  "forecast_freq": "D",
+  "max_explain": 8,
+  "baseline_date": "",
+  "allow_empty_inventory": false,
+  "yield_items": [],
+  "risk": null
+}

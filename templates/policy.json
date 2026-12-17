@@ -1,0 +1,12 @@
+{
+  "shortage_penalty": 600000,
+  "late_penalty": 45000,
+  "fee_budget_jpy": 0,
+  "seconds_per_model": 20,
+  "min_service": 1.0,
+  "max_shortage": 0,
+  "protected_customers": [],
+  "approval_over_jpy": 400000,
+  "options": [],
+  "exclusive_groups": []
+}

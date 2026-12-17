@@ -1,0 +1,33 @@
+{
+  "company_id": "demo",
+  "name": "東浜素材（架空）",
+  "sample": true,
+  "uom": "t",
+  "horizon_days": 10,
+  "external_mode": "inbox",
+  "forecast_freq": "D",
+  "max_explain": 8,
+  "baseline_date": "2026-04-01",
+  "allow_empty_inventory": false,
+  "yield_items": [
+    "B"
+  ],
+  "risk": {
+    "initial_stock": 20,
+    "daily_demand_mean": 10,
+    "daily_demand_std": 2,
+    "purchase_receipts": [
+      {
+        "day": 2,
+        "quantity": 60,
+        "delay_samples": [
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "horizon_days": 7,
+    "seed": 42
+  }
+}

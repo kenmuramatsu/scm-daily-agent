@@ -1,0 +1,3 @@
+contract_id,customer_id,item_id,sales_channel_id,contract_price,currency,min_supply_qty,contract_period,delivery_lead_time,price_revision_condition,penalty_condition
+KA,CA,A,DIRECT,300000,JPY,0,,,,
+KB,CB,B,DIRECT,240000,JPY,0,,,,

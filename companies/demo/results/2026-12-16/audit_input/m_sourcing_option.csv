@@ -1,0 +1,3 @@
+sourcing_id,supplier_id,item_id,source_location_id,destination_location_id,procurement_lead_time,transport_lane_id,min_order_qty,capacity_resource_id,unit_price,currency,approval_status
+SRC1,S1,R,S1LOC,P1,1,,5,SUP1,40000,JPY,APPROVED
+SRC2,S2,R2,S2LOC,P1,1,,5,SUP2,60000,JPY,APPROVED

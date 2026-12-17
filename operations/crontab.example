@@ -1,0 +1,2 @@
+# 例。実行ホストが日本時間の場合。環境と社名、上流の完了時刻に応じて変更。
+15 7 * * * /opt/scm/.venv/bin/python /opt/scm/SCM_Daily_Agent/operations/daily_job.py --company acme --mode silver >> /opt/scm/acme-daily.log 2>&1

@@ -1,0 +1,4 @@
+cost_rate_id,cost_target_type,cost_target_id,cost_type,cost_behavior,cost_basis,unit_cost,currency
+cost_A1,OPERATION,A1,PROCESSING,VARIABLE,BATCH,50000,JPY
+cost_A2,OPERATION,A2,PROCESSING,VARIABLE,BATCH,50000,JPY
+cost_B1,OPERATION,B1,PROCESSING,VARIABLE,BATCH,50000,JPY

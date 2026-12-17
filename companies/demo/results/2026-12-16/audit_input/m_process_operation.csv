@@ -1,0 +1,4 @@
+operation_id,route_id,operation_name,reference_batch_qty,setup_time,processing_time,waiting_time,release_time
+A1,RA,A1,10,0,8,0,0
+A2,RA,A2,10,0,8,0,0
+B1,RB,B1,10,0,8,0,0

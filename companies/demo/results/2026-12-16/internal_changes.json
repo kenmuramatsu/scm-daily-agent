@@ -1,0 +1,1 @@
+[{"after":{"on_hand_qty":25},"before":{"on_hand_qty":20},"fields":["on_hand_qty"],"identity":{"item_id":"R","location_id":"P1","lot_id":"L-R"},"key":["R","P1","L-R"],"table":"f_inventory"}]

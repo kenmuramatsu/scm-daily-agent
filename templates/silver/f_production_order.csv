@@ -1,0 +1,1 @@
+production_order_id,route_id,item_id,location_id,planned_qty,completed_qty,planned_start_at,planned_end_at,status

@@ -1,0 +1,1 @@
+sourcing_id,supplier_id,item_id,source_location_id,destination_location_id,procurement_lead_time,transport_lane_id,min_order_qty,capacity_resource_id,unit_price,currency,approval_status,max_order_qty

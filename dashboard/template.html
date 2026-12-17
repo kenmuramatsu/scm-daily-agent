@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#060709">
+<title>SCM 経営ダッシュボード</title>
+<style>
+:root{color-scheme:dark;--bg:#060709;--panel:#111316;--line:#272a30;--sep:#24272d;--dim:#a5abb6;--soft:#c8cdd6;--main:#f5f7fb;--accent:#a49bff;--green:#45d7ac;--red:#ff7b82;--blue:#80acff;--gold:#efbe75;--bar:#9487ff;--radius:13px;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--main);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif;font-size:1rem;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;padding:0;white-space:nowrap}button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:not(:disabled):hover{color:#fff}input{min-width:0}
+svg{display:block;overflow:visible}
+h1,h2,h3,p{margin:0}h1{font-size:1.48rem;letter-spacing:.02em;font-weight:650}h2{font-size:1.1rem;font-weight:650;letter-spacing:.02em}h3{font-size:1rem;font-weight:600}
+.muted,small{color:var(--dim);font-weight:400}small{font-size:.84rem}
+.row,.spread,.inline,.nav,.tools,.cardTitle,.sectionTitle,.metricrow,.control,.segment,.brand,.legend,.key,.ic,.tabs,.closeRow{display:flex;align-items:center}
+.row,.inline,.key{gap:8px}.spread,.cardTitle,.sectionTitle,.closeRow{justify-content:space-between;gap:12px}
+.wrap{flex-wrap:wrap}.spacer{flex:1}.num{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.wrapMain{width:min(100%,1850px);margin:auto;padding-inline:clamp(22px,3.25vw,66px)}
+header{border-bottom:1px solid var(--line);background:#0c0d10}
+.nav{height:66px;gap:32px}
+.brand{gap:10px;color:#fbfbfe;letter-spacing:.01em;font-size:1.36rem;font-weight:740}
+.tabs{height:100%;gap:8px}
+.tabs button{position:relative;gap:8px;height:100%;padding:0 18px;color:var(--dim);font-size:.96rem;font-weight:500}
+.tabs button.active{color:#f8f8fe;font-weight:600}
+.tabs button.active:after{content:"";position:absolute;bottom:-1px;left:10px;right:10px;height:3px;border-radius:3px;background:var(--accent)}
+.tabs .active svg{color:var(--accent)}
+.sep{width:1px;height:22px;background:#303339}
+.tools{gap:12px;font-size:.9rem;margin-left:auto;white-space:nowrap}
+.sample{padding:3px 8px;border-radius:5px;color:#c7c9d1;background:#21242b;font-size:.79rem;letter-spacing:.015em}
+.ic{width:34px;height:34px;color:#c4c8d3;border-radius:7px}
+.ic:hover,.date:hover,.borderBtn:hover{background:#24272d}
+.date{position:relative;gap:8px;font-weight:500;color:#e2e5ed;padding:6px;border-radius:6px;display:flex;align-items:center}
+.date select{position:absolute;inset:0;width:100%;opacity:0;appearance:none}
+.date:focus-within{outline:2px solid var(--accent)}option{background:#181b20}
+#content{padding-block:21px 32px}.sectionTitle{margin-bottom:16px;min-height:35px}
+.control{gap:12px;font-size:.9rem}.control .muted{font-size:.87rem}
+.segment{background:#0c0d10;padding:3px;gap:2px;border:1px solid #303237;border-radius:9px;font-size:.88rem}
+.segment button{min-height:28px;padding:4px 14px;border-radius:6px;color:#aaafb9;line-height:1.35}
+.segment .active{background:#30333a;color:white;box-shadow:0 1px 3px #0005;font-weight:580}
+.segment button:hover:not(.active):not(:disabled){background:#1d1f23}
+.period{font-size:.87rem;color:#a8aebc;white-space:nowrap}
+.titleLeft{gap:16px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.panel,.kpi{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);min-width:0}
+.kpi{padding:16px 20px 17px;position:relative}
+.kpi .cardTitle{margin-bottom:12px;height:27px}
+.kpi .key{gap:9px}
+.kpi .key svg{color:var(--k)}
+.kpi h2{font-size:1rem;font-weight:600}
+.kpi .spark{width:32%;max-width:124px;height:30px}
+.split{display:grid;grid-template-columns:1fr 1fr}
+.kpart{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.35}
+.kpart+.kpart{border-left:1px solid #2c2e34;padding-left:clamp(12px,1.35vw,23px)}
+.kpart .row{justify-content:space-between;gap:4px}
+.kpart .label{font-size:.88rem;color:#b5bac6;white-space:nowrap}
+.kpart .val{font-weight:620;font-size:clamp(1.55rem,2.13vw,2.4rem);letter-spacing:-.045em;line-height:1.2;margin:2px 0;white-space:nowrap}
+.pct{font-size:.63em;font-weight:520;margin-left:3px;letter-spacing:-.035em}
+.kpart .vol{color:#bec4d0;font-size:.86rem;white-space:nowrap}
+.kpart .delta{font-size:.865rem}
+.delta{color:var(--dim);display:inline-flex;align-items:center;gap:4px;font-weight:550;white-space:nowrap;font-size:.9rem}
+.up{color:var(--green)!important}.down{color:var(--red)!important}.tri{font-size:.72em;line-height:1}
+.dim{color:var(--dim)}
+.kpi[data-open]{cursor:pointer}.kpi[data-open]:hover{border-color:#5a596e;background:#15161c}
+.panel+.panel,.lower{margin-top:16px}.panelHead{min-height:58px;padding:14px 21px 9px}
+.panelHead .row{gap:12px}.panelHead .row.tight{gap:7px}.panelHead .control{gap:24px}
+.legend{gap:16px;font-size:.835rem;color:#c1c5ce;white-space:nowrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;display:inline-block;background:var(--color);border-radius:2px}
+.rule{width:19px;display:inline-block;border-top:2px solid var(--color)}.rule.dash{border-top-style:dashed}
+.panelHead .unit{font-size:.84rem;color:var(--dim)}
+.panelHead .delta{font-size:.94rem}
+.chartArea{padding:0 18px 8px;position:relative}
+.chartCanvas{width:100%;height:clamp(185px,22vh,268px);display:block;overflow:visible}
+.chartArea .chartvar{font-weight:600;font-size:15px}
+.chartArea .axis{font-size:13px;fill:#9da4b2}
+.chartArea .xl{font-size:14px;fill:#c5c9d2}
+.chartArea .hitrect{cursor:default;outline:none}.hitrect.interactive{cursor:pointer}
+.hitrect:hover,.hitrect:focus{fill:#ffffff08}
+.time .chartCanvas{height:clamp(235px,32vh,392px)}
+.chip{font-size:.85rem;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;font-weight:500;white-space:nowrap;color:#bfc6d3;background:#282b32}
+.chip.extern{color:#89b8ff;background:#19263b}.chip.intern{color:#bfaaff;background:#27223b}
+.chip.done{background:#123029;color:#62d8b6}.chip.run{background:#192b40;color:#96c3fa}.chip.wait{background:#362b1a;color:#efc47c}
+.tableHead{padding:14px 21px;min-height:59px}.tableHead .count{font-size:.88rem;color:var(--dim);font-weight:450}
+.filters{display:flex;gap:3px}.filters button{font-size:.89rem;color:#aaaebb;border-radius:6px;padding:5px 13px}
+.filters button.active{background:#2a2c33;color:#f5f7fb}
+.tablewrap{overflow-x:auto;scrollbar-color:#35373d transparent;border-bottom-left-radius:var(--radius);border-bottom-right-radius:var(--radius)}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:.91rem;line-height:1.45}
+td,th{border-top:1px solid var(--sep);padding:11px 14px;vertical-align:middle;white-space:nowrap}
+th{color:#aaafbb;background:#17191e;font-size:.84rem;font-weight:500;padding-block:9px}
+th:first-child,td:first-child{padding-left:21px}th:last-child,td:last-child{padding-right:21px}
+tr:last-child td{border-bottom:0}td{color:#e6e8ee}
+td.r,th.r{text-align:right}td.c,th.c{text-align:center}
+td.txt{white-space:normal;overflow-wrap:anywhere;min-width:180px}td.datecol{color:#b6bdca;font-size:.895rem}
+td.actionText{color:#cfd3df}td.impact{font-weight:600;font-size:.97rem}
+td.go{color:#838d9c;width:34px;padding-left:0}
+tbody tr[data-event],tbody tr[data-link]{cursor:pointer}
+tbody tr:hover td{background:#ffffff04}
+tbody tr[data-event]:hover td,tbody tr[data-link]:hover td{background:#1c1e25}
+tbody tr.selected td{background:#242337}
+.empty{padding:34px 20px;text-align:center;color:var(--dim);font-size:.93rem}
+#tip{position:fixed;display:none;background:#242630;border:1px solid #454856;border-radius:9px;padding:12px 15px;box-shadow:0 10px 28px #0006;color:#eef0f5;font-size:.89rem;z-index:30;pointer-events:none;max-width:300px;white-space:normal}
+#tip strong{display:block;margin-bottom:5px}#tip .spread{gap:18px;margin-top:4px}
+.quick{display:flex;gap:32px;padding:4px 22px 16px;align-items:center;flex-wrap:wrap}
+.quick .number{font-size:1.62rem;font-weight:600}
+.quick .muted{font-size:.9rem}.quick .number small{padding-left:5px}
+.detailhead{padding-bottom:13px}
+.detailhead h2{font-size:1.06rem}
+.itemtables{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.itemtables .panel+.panel{margin:0}
+.itemtables th,.itemtables td{padding-inline:10px}
+.itemtables th:first-child,.itemtables td:first-child{padding-left:20px}
+.itemtables th:last-child,.itemtables td:last-child{padding-right:20px}
+.ratiobar{width:clamp(64px,7vw,130px);height:6px;position:relative;background:#30333c;border-radius:5px}
+.ratiobar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.ratiobar:after{content:"";position:absolute;width:1px;background:#dfe1ef;top:-3px;height:12px;left:83.333%}
+.ratiotd{justify-content:flex-end;gap:10px}
+.ratiotd>b{font-weight:500;min-width:55px}
+.sort{min-height:20px;gap:5px}.sort svg{opacity:.5}.sort.on{color:#eeeaff}.sort.on svg{opacity:1;color:var(--accent)}
+.filterTag{color:#c6bcff;background:#29253f;padding:5px 10px;font-size:.86rem;max-width:260px;overflow:hidden;border-radius:6px}
+.search{display:flex;align-items:center;gap:6px;border:1px solid #343741;background:#101216;border-radius:7px;color:#9fa6b4;padding:6px 9px;font-size:.87rem;}
+.search input{outline:0;border:0;background:transparent;width:126px;color:white}
+.search:focus-within{border-color:var(--accent)}.search input:focus-visible{outline:none}.search input::placeholder{color:#949baa}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--dim);padding:8px 15px;border-top:1px solid var(--sep);font-size:.86rem}
+.pager .ic{width:26px;height:26px}
+.titleRight{gap:14px}.detailButtons{gap:14px}.longkey{max-width:25vw;text-overflow:ellipsis;overflow:hidden}
+dialog{width:min(580px,94vw);max-height:90vh;margin:auto;background:#15171c;color:var(--main);padding:23px;border:1px solid #363942;border-radius:15px;box-shadow:0 12px 60px #0009;overflow-y:auto}
+dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+dialog .closeRow{margin-bottom:16px}
+dialog h2{font-size:1.16rem}
+dialog h3{margin:15px 0 8px}
+dialog p,dialog li{font-size:.93rem;line-height:1.7;color:#c7cbd7}
+dialog p+p{margin-top:7px}dialog ol,dialog ul{padding-left:21px;margin:8px 0}
+dialog .split{gap:9px;margin-top:13px}dialog .split>div{padding:14px;border:1px solid var(--line);border-radius:9px;background:#101216}
+dialog b{font-weight:570}dialog .figure{font-size:1.45rem;font-weight:620;margin-top:5px}
+.dialogFoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.borderBtn,.primary{font-size:.9rem;border:1px solid #444852;border-radius:8px;padding:9px 13px;color:#e6e9ef}
+.primary{color:#08080f;background:#b1a8ff;font-weight:600;border-color:#b1a8ff}.primary:hover{color:#08080f!important;background:#c6bfff}
+dialog code{font-size:.86rem;word-break:break-all;color:#c9c2ff}.actionbox{margin-top:11px;padding:14px 0 3px;border-top:1px solid #343740}
+dialog details{margin-top:16px;color:#dedfea;font-size:.93rem}summary{cursor:pointer}
+.error{font-size:.89rem;white-space:pre-wrap;color:var(--red);margin-top:10px;overflow-wrap:anywhere}
+#file{display:none}.vline{height:19px;width:1px;background:#31333a}
+.warn{font-size:.88rem;color:#f4ca8a;margin:8px 0 14px}
+#tooltipArea{display:none}
+@media(min-width:1580px){.kpi{padding:20px 25px}.cards{gap:20px}.kpart{gap:5px}.panelHead,.tableHead{padding-inline:25px}td,th{padding-block:13px}table{font-size:.98rem}.chartArea .xl{font-size:15px}.chartArea .axis{font-size:14px}.chartArea .chartvar{font-size:16px}}
+@media(max-width:1250px){.nav{gap:17px}.wrapMain{padding-inline:24px}.cards{gap:12px}.kpi{padding-inline:15px}.kpart+.kpart{padding-left:11px}.kpart .delta{font-size:.8rem}.kpart .vol{font-size:.81rem}.tabs button{padding-inline:14px}.itemtables{grid-template-columns:1fr}.itemtables .ratiobar{width:120px}.itemtables .longkey{max-width:36vw}.eventtable td,.eventtable th{padding-inline:11px}.eventtable td:first-child,.eventtable th:first-child{padding-left:19px}.kpi .spark{max-width:94px}}
+@media(max-height:850px) and (min-width:1100px){.nav{height:57px}#content{padding-block:14px 24px}.sectionTitle,.cards{margin-bottom:12px}.kpi{padding-block:12px}.kpi .cardTitle{margin-bottom:8px}.kpart{gap:2px}.kpart .val{font-size:1.75rem;margin-block:1px}.panel+.panel,.lower,.itemtables{margin-top:12px}.panelHead{min-height:49px;padding-block:10px 5px}.tableHead{min-height:52px;padding-block:9px}.chartCanvas{height:clamp(158px,22vh,190px)}td,th{padding-block:8px}.quick{padding-block:4px 8px}}
+@media(max-width:1040px){.cards{grid-template-columns:1fr 1fr}.kpart .val{font-size:1.78rem}.nav{gap:15px}.tabs{gap:2px}.tabs button{padding-inline:11px}.tools{gap:6px}.quick{gap:20px}.tablewrap table{min-width:700px}.eventtable table{min-width:950px}.kpart+.kpart{padding-left:22px}.sectionTitle .period{display:none}.panelHead .control{gap:12px}}
+@media(max-width:800px){.wrapMain{padding-inline:16px}.nav{flex-wrap:wrap;gap:0;height:auto;padding-top:10px}.brand{font-size:1.17rem}.brand svg{width:26px}.nav>.sep{display:none}.tabs{order:3;width:100%;height:46px;justify-content:space-around;margin-top:5px}.tabs button{flex:1}.tools{font-size:.84rem}.tools .sep{display:none}.wrapMain .tools .sample{font-size:.78rem}.sectionTitle{flex-wrap:wrap;gap:9px}.period{font-size:.8rem}.panelHead{flex-wrap:wrap;gap:10px;padding:14px 16px 8px}.panelHead .control{width:100%;justify-content:space-between}.chartArea{overflow:auto;padding-inline:10px}.chartCanvas{min-width:720px}.time .chartCanvas{min-width:840px}.control .muted{display:none}.tableHead{padding-inline:15px}.eventtable{border-radius:0 0 12px 12px}.titleRight{flex-wrap:wrap}.detailButtons{flex-wrap:wrap}.detailhead .legend{flex-wrap:wrap}.quick{gap:14px 22px;padding:12px 15px}.quick .number{font-size:1.24rem}.quick .muted{font-size:.8rem}.quick .vline{display:none}.titleLeft{gap:10px}.detailhead{gap:12px}.panelHead .row.tight{gap:6px}h1{font-size:1.26rem}.tools .ic{width:30px}.tools .date{gap:5px}}
+@media(max-width:580px){.wrapMain{padding-inline:12px}.tools{gap:5px}.date{font-size:.81rem;padding-inline:0}.tools .date svg:first-child{display:none}.brand{gap:5px;font-size:1.04rem}.tools .sample{font-size:.7rem!important;padding:3px 5px}.nav{padding-top:8px}.tools .ic{width:26px}.tabs button{font-size:.92rem}.cards{gap:8px}.kpi{padding:11px 11px 9px}.kpi .spark{width:33%;height:23px}.kpi h2{font-size:.87rem}.kpi .key{gap:5px}.kpi .key svg{width:17px}.kpart{gap:3px}.kpart+.kpart{padding-left:8px}.kpart .label{font-size:.78rem}.kpart .val{font-size:clamp(1rem,4.35vw,1.38rem)}.kpart .vol{font-size:.68rem}.kpart .delta{font-size:.76rem}.kpi .cardTitle{margin-bottom:7px}.sectionTitle{margin-bottom:12px}.segment button{padding:4px 10px}.segment{font-size:.81rem}.cards{margin-bottom:12px}#content{padding-top:14px}h1{font-size:1.13rem}h2{font-size:1rem}.tableHead{gap:8px;flex-wrap:wrap}.filters button{padding-inline:8px;font-size:.82rem}.panelHead .row{gap:8px}.legend{font-size:.78rem;gap:12px}.panel+.panel{margin-top:12px}.legend span{gap:5px}.sectionTitle .ic{width:20px}.kpart .vol.num{letter-spacing:-.04em}.filterTag{max-width:190px}.time .chartCanvas{min-width:760px}.search input{width:90px}.tabs button{padding-inline:4px}.panelHead .unit{font-size:.8rem}}
+@media(max-width:380px){.cards{grid-template-columns:1fr}.kpart .val{font-size:1.5rem}.kpart .vol{font-size:.82rem}.brand svg{display:none}.sample{max-width:73px}.kpi .spark{width:90px}}
+@media print{header{background:#0b0c0e}.tools .ic,#tip,dialog,.search,.pager{display:none!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.panel,.kpi{break-inside:avoid}.wrapMain{padding-inline:5px}.chartCanvas{min-width:0}.itemtables{grid-template-columns:1fr}table{min-width:0!important}.tablewrap{overflow:visible}}
+
+@media(min-width:1041px){
+.eventtable th,.eventtable td{padding-inline:clamp(8px,1vw,18px)}
+.eventtable th:first-child,.eventtable td:first-child{padding-left:21px}
+.eventtable .go{padding-left:0}
+.eventtable .txt{width:24%}.eventtable .actionText{width:22%}
+#content{padding-bottom:13px}
+}
+@media(min-width:1041px) and (max-height:1010px){
+.nav{height:clamp(52px,6.35vh,63px)}#content{padding-top:1.65vh}
+.sectionTitle,.cards{margin-bottom:1.45vh}.panel+.panel,.lower,.itemtables{margin-top:1.45vh}
+.kpi{padding-block:1.45vh}.kpi .cardTitle{margin-bottom:1vh}.kpart{gap:2px}
+.panelHead{min-height:50px;padding-block:1.1vh .65vh}
+.tableHead{min-height:50px;padding-block:1.1vh}
+#water{height:clamp(156px,21.3vh,215px)}
+.eventtable td,.eventtable th{padding-block:clamp(6px,.9vh,10px)}
+}
+@media(min-width:1041px) and (max-height:840px){
+.nav{height:49px}#content{padding-block:10px}.sectionTitle,.cards{margin-bottom:9px}
+.panel+.panel,.lower,.itemtables{margin-top:9px}.panelHead{min-height:43px;padding-block:5px 2px}
+.kpi{padding-block:9px}.kpi .cardTitle{margin-bottom:5px}.kpart{gap:1px}
+.kpart .val{font-size:1.63rem;margin-block:0}.tableHead{min-height:40px;padding-block:5px}
+.eventtable td,.eventtable th{padding-block:5px}.eventtable .chip{padding-block:2px}
+#water{height:clamp(148px,20.5vh,175px)}.chartArea{padding-bottom:5px}
+}
+@media(min-width:1580px) and (min-height:1011px) and (max-height:1150px){
+.eventtable td,.eventtable th{padding-block:10px}.kpi{padding-block:16px}#water{height:21vh}
+}
+@media(max-width:580px){.tableHead .count{font-size:.79rem}.kpart .vol{white-space:normal;line-height:1.3}.split{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .num.vol{font-size:.68rem}}
+@media(max-width:1100px){.tabs button{padding-inline:8px}.tabs button svg{display:none}.nav{gap:7px}.titleLeft{flex-wrap:wrap}.titleLeft h1{font-size:1.12rem}}@media(max-width:580px){.titleLeft h1{font-size:1rem}.brand svg{display:none}.date{font-size:12px}.tabs{gap:1px}.tabs button{font-size:13px}.tools .ic{width:21px}}.tablewrap td.txt{overflow-wrap:anywhere}dialog{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<header><div class="wrapMain nav" id="nav"></div></header>
+<main id="content" class="wrapMain"></main>
+<div id="tip" role="tooltip"></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<input id="file" type="file" multiple accept=".csv,.json,application/json,text/csv">
+<script>
+'use strict';
+
+
+const NAMES=['g_plan','g_plan_daily','g_event','g_action','g_event_action','g_plan_context'];
+const D=(s)=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10),addDay=(s,n)=>iso(new Date(+D(s)+n*86400000)),pad=n=>('0'+n).slice(-2);
+function fiscal(s){let y=+s.slice(0,4)-(+s.slice(5,7)<4?1:0);return [y+'-04-01',(y+1)+'-03-31']}
+const me=s=>iso(new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7),0)));
+const embedded=/*DATA*/;
+function demoData(){return embedded}
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(...a)=>JSON.stringify(a.map(x=>String(x??'')));
+const fail=s=>{throw Error(s)},txt=(r,k)=>String(r[k]??'').trim(),num=(v,id)=>v==null||v===''?0:Number.isFinite(+v)?+v:fail(id+' に数値以外の値があります。');
+function stamp(v){
+ if(!v)return '';
+ let s=String(v).trim();
+ if(/(Z|[+-]\d\d:?\d\d)$/.test(s)&&s.length>10){let a=new Date(s);if(!isNaN(+a))s=new Date(+a+32400000).toISOString().slice(0,10)}
+ s=s.slice(0,10);return /^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(+D(s))&&iso(D(s))===s?s:'';
+}
+const jp=s=>s?`${+s.slice(0,4)}年${+s.slice(5,7)}月${+s.slice(8)}日`:'—',md=s=>s?`${+s.slice(5,7)}/${+s.slice(8)}`:'—';
+function csv(s){
+ let lines=[],row=[],cell='',quoted=false;
+ for(let i=0;i<s.length;i++){
+  let c=s[i];
+  if(c==='"'){if(quoted&&s[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
+  else if(!quoted&&(c===','||c==='\r'||c==='\n')){
+   row.push(cell);cell='';if(c!==','){if(row.some(x=>x!==''))lines.push(row);row=[];if(c==='\r'&&s[i+1]==='\n')i++}
+  }else cell+=c
+ }
+ if(quoted)fail('CSVの引用符が閉じられていません。');
+ if(row.length||cell){row.push(cell);lines.push(row)}
+ if(!lines.length)return [];
+ let head=lines.shift().map(x=>x.trim());if(new Set(head).size!==head.length)fail('CSVの列名が重複しています。');
+ return lines.map((a,i)=>{if(a.length!==head.length)fail(`CSV ${i+2}行目の列数が異なります。`);return Object.fromEntries(head.map((h,j)=>[h,a[j]]))})
+}
+async function readFiles(files){
+ if(!files.length)return;
+ let raw={};
+ if(files.length===1&&/\.json$/i.test(files[0].name))raw=JSON.parse((await files[0].text()).replace(/^\ufeff/,''));
+ else for(let file of files){
+  let name=file.name.toLowerCase().replace(/\.csv$/,'');
+  if(!NAMES.includes(name))fail(`ファイル名を確認してください（${file.name}）。`);
+  if(raw[name])fail('ファイル名が重複しています。');
+  raw[name]=csv((await file.text()).replace(/^\ufeff/,''))
+ }
+ return raw
+}
+const types={PRODUCTION:'prod',PRODUCE:'prod','生産':'prod',MANUFACTURE:'prod',SALES:'sale',SALE:'sale',DELIVERY:'sale','販売':'sale',PROCUREMENT:'buy',PURCHASE:'buy','調達':'buy',INVENTORY:'stock',STOCK:'stock','在庫':'stock',LOGISTICS:'log',TRANSPORT:'log',TRANSFER:'log','物流':'log',IMPACT:'impact','影響':'impact'};
+const ig=new Set(['DEMAND','RESOURCE','CAPACITY','需要','設備','リソース','SHORTAGE','COST','OTHER','HOLDING','その他']);
+const cats={prod:'生産量',sale:'売上高',buy:'調達量',stock:'在庫量'};
+const names={prod:'生産',sale:'販売',buy:'調達',stock:'在庫'};
+const grades={prod:'#aaa0ff',sale:'#69b4ff',buy:'#52d3be',stock:'#eab774'};
+const normalizeU=s=>({T:'t',TON:'t',TONNE:'t','トン':'t','ｔ':'t',KG:'kg'}[s.toUpperCase()]||s);
+function prep(raw){
+ for(let n of NAMES)if(!Array.isArray(raw?.[n]))fail(`${n} を配列で指定してください。`);
+ if(raw.meta?.currency&&raw.meta.currency!=='JPY')fail('金額は円に換算してください。');
+ let plans=new Map(),basis=[],avail=[],daily=new Map(),items=new Map(),clients=new Map(),evt=new Map(),acts=new Map(),refs=new Map(),scope=new Map(),known=new Set();
+ function id(r,col){return txt(r,col)||fail(`${col} が空欄です。`)}
+ for(let r of raw.g_plan){
+  let pid=id(r,'plan_id'),d=stamp(r.as_of_at||r.created_at);
+  if(!d||plans.has(pid))fail('g_plan の基準日または計画IDを確認してください。');
+  let obj={...r,pid,d,time:txt(r,'as_of_at')+txt(r,'created_at')};
+  plans.set(pid,obj); daily.set(pid,[]);
+  let ok=!['FAIL','FAILED','ERROR','INVALID','NG'].includes(txt(r,'validation_status').toUpperCase())&&!['INFEASIBLE','UNBOUNDED','SOLVER_ERROR','INVALID_INCUMBENT','EMPTY'].includes(txt(r,'solver_status').toUpperCase());
+  obj.ok=ok;
+  if(!ok)continue;
+  let st=txt(r,'plan_status').toUpperCase(),kind=txt(r,'plan_type').toUpperCase();
+  if(kind==='BASELINE'||kind==='基準')basis.push(obj);
+  else if(!['NO_ACTION','対応なし','CANDIDATE','DRAFT','SIMULATION'].includes(kind)&&!['DRAFT','CANDIDATE','REJECTED','INVALID','候補','棄却'].includes(st)){
+   obj.priority=['ADOPTED','ACTIVE','採用','採用済'].includes(st)?3:['APPROVED','承認済'].includes(st)?2:1;
+   avail.push(obj)
+  }
+ }
+ for(let r of raw.g_event){
+  let eid=id(r,'event_id');if(evt.has(eid))fail('g_event の event_id が重複しています。');
+  let src=txt(r,'event_scope')||txt(r,'origin_type')||txt(r,'scope');
+  let at=stamp(r.detected_at);if(!at)fail(`検知日が不正です（${eid}）。`);
+  evt.set(eid,{...r,eid,day:at,scope:({EXTERNAL:'外部',INTERNAL:'内部','外部':'外部','内部':'内部'}[src.toUpperCase()]||'未分類'),actions:[]});
+ }
+ for(let r of raw.g_action){
+   let aid=id(r,'action_id'),ak=key(aid,r.action_version||1);if(acts.has(ak))fail('アクションIDと版が重複しています。');
+   acts.set(ak,{...r,aid,ak})
+ }
+ for(let r of raw.g_event_action){
+   let ev=evt.get(txt(r,'event_id')),a=acts.get(key(r.action_id,r.action_version||1));
+   if(!ev||!a)fail('g_event_action の参照先が見つかりません。');
+   if(!ev.actions.includes(a))ev.actions.push(a);
+ }
+ for(let r of raw.g_plan_context){
+   let pid=id(r,'plan_id'),ct=txt(r,'context_type').toUpperCase(),cid=id(r,'context_id');
+   if(!plans.has(pid))fail(`計画がありません（${pid}）。`);
+   let match=ct==='ACTION'?key(cid,r.context_version||1):cid;
+   if(ct==='ACTION'?!acts.has(match):ct!=='EVENT'||!evt.has(match))fail(`g_plan_context の参照先が不正です（${cid}）。`);
+   if(!scope.has(pid))scope.set(pid,new Set());scope.get(pid).add(match)
+ }
+ for(let r of raw.g_plan_daily){
+   let pid=id(r,'plan_id'),day=stamp(r.plan_date),ty=txt(r,'record_type').toUpperCase(),kind=types[ty]||'other';
+   if(!daily.has(pid)||!day)fail('g_plan_daily の plan_id または plan_date を確認してください。');
+   if(kind==='other'&&!ig.has(ty))fail(`未対応の record_type（${ty}）。`);
+   if(txt(r,'currency')&&txt(r,'currency')!=='JPY')fail('金額は円に統一してください。');
+   if(kind==='impact'){
+     let ev=id(r,'event_id');if(!evt.has(ev))fail(`影響に対応するイベントがありません（${ev}）。`);
+     if(!txt(r,'impact_amount'))fail(`impact_amount がありません（${ev}）。`);
+     let ac=txt(r,'action_id');if(ac&&!evt.get(ev).actions.some(a=>a.aid===ac))fail(`イベントとアクションの紐付けがありません（${ac}）。`);
+     daily.get(pid).push({day,kind,ev,ac,v:num(r.impact_amount,ev)/1e6});continue
+   }
+   if(['prod','buy','stock'].includes(kind)&&(!txt(r,'quantity')||!txt(r,'quantity_uom')))fail('数量と単位を指定してください。');
+   if(kind==='sale'&&!txt(r,'revenue_amount'))fail('販売行に revenue_amount を指定してください。');
+   let it=txt(r,'item_id')||'未分類',cu=txt(r,'customer_id')||'未分類';
+   if(txt(r,'item_name'))items.set(it,txt(r,'item_name'));if(txt(r,'customer_name'))clients.set(cu,txt(r,'customer_name'));
+   let rev=num(r.revenue_amount,day)/1e6,cost=num(r.incremental_cost_amount,day)/1e6;
+   daily.get(pid).push({day,kind,it,cu,u:normalizeU(txt(r,'quantity_uom')),v:kind==='sale'?rev:num(r.quantity,day),rev,cost,hasCost:txt(r,'incremental_cost_amount')!==''});
+ }
+ const sort=(a,b)=>b.d.localeCompare(a.d)||(b.priority||0)-(a.priority||0)||b.time.localeCompare(a.time);
+ avail.sort(sort);basis.sort(sort);
+ avail=avail.filter(p=>daily.get(p.pid).length&&!known.has(p.d)&&known.add(p.d));
+ if(!avail.length)fail('表示可能な計画がありません。採用済みの計画とその明細を確認してください。');
+ if(!basis.length)fail('計画策定時の BASELINE が必要です。');
+ const baseFor=p=>{let id=txt(p,'baseline_plan_id');return basis.find(b=>b.d<=p.d&&daily.get(b.pid).length&&(id?b.pid===id:true))};
+ const prevFor=p=>avail.find(b=>b.d===addDay(p.d,-1)&&baseFor(b)?.pid===baseFor(p)?.pid);
+ avail=avail.filter(p=>baseFor(p));if(!avail.length)fail('計画と比較できる BASELINE がありません。');
+ return {raw,plans,avail,baseFor,prevFor,daily,evt,items,clients,scope}
+}
+const S={page:'overview',compare:'prev',term:'month',filter:'全て',which:0,selection:{},sort:{},search:{},pageno:{},interval:'daily'};
+let db,cache=new Map(),warnings,tiplist=[],actions=[];
+const periods=(d,term)=>term==='month'?[d.slice(0,7)+'-01',me(d)]:fiscal(d);
+function loadData(data){
+ const x=prep(data);db=x;S.page='overview';cache.clear();S.which=0;S.compare=x.prevFor(x.avail[0])?'prev':'base';S.filter='全て';resetDetail();render()
+}
+function aggregate(p,range){
+ const [a,b]=range,K=key(p.pid,a,b);if(cache.has(K))return cache.get(K);
+ let rows=[],impacts=new Map(),profit=0,hasCost=false,hasSales=false,parts=new Map(),un={},vals={},coverage={},stockDay='',last='';
+ const start=stamp(p.horizon_start),end=stamp(p.horizon_end);
+ let scopeOK=(!start||start<=a)&&(!end||end>=b);
+ for(let r of db.daily.get(p.pid)){
+  if(r.day<a||r.day>b)continue;
+  if(r.kind==='impact'){
+   if(!impacts.has(r.ev))impacts.set(r.ev,[0,0]);
+   impacts.get(r.ev)[r.ac?1:0]+=r.v;continue;
+  }
+  if(r.day>last)last=r.day;
+  if(r.kind==='stock'&&r.day>stockDay)stockDay=r.day;
+  rows.push(r);hasCost||=r.hasCost;hasSales||=r.kind==='sale';
+  profit+=r.rev-r.cost;
+  let pk=Object.hasOwn(cats,r.kind)?r.kind:r.kind==='log'?'log':'other';
+  parts.set('rev',(parts.get('rev')||0)+r.rev);parts.set(pk,(parts.get(pk)||0)-r.cost);
+  if(!(r.kind in cats)||r.kind==='stock'&&r.day!==b)continue;
+  let unit=r.kind==='sale'?'百万円':r.u;
+  (un[r.kind]??=new Set()).add(unit);
+  vals[r.kind]=(vals[r.kind]||0)+r.v;
+ }
+ for(let k of Object.keys(cats)){
+  if(!scopeOK||!un[k]||un[k].size!==1)vals[k]=null;
+  if(un[k]?.size>1)coverage[k]='単位混在';
+  else if(!scopeOK)coverage[k]='期間不足';
+  else if(vals[k]==null)coverage[k]='データなし';
+ }
+ let value={rows,impacts,profit:scopeOK&&hasCost&&hasSales?profit:null,parts,vals,unit:Object.fromEntries(Object.entries(un).map(([k,v])=>[k,v.size===1?[...v][0]:''])),coverage};
+ cache.set(K,value);return value
+}
+function context(){
+ const p=db.avail[S.which],base=db.baseFor(p),prev=db.prevFor(p);
+ if(!prev)S.compare='base';
+ const ref=S.compare==='prev'?prev:base, ag=(term)=>[p,ref,base].map(x=>aggregate(x,periods(p.d,term)));
+ return {p,ref,base,prev,ag,label:S.compare==='prev'?'前日':'計画策定時',year:fiscal(p.d)[0].slice(0,4),period:S.term==='month'?'月末':'年度末',range:periods(p.d,S.term)}
+}
+function changes(c){
+ const [cur,prior]=c.ag(S.term),events=[];
+ let current=db.scope.get(c.p.pid),previous=db.scope.get(c.ref.pid);
+ for(let e of db.evt.values()){
+   const id=e.eid,A=cur.impacts.get(id),B=prior.impacts.get(id);
+   const diff=A||B?[(A?.[0]||0)-(B?.[0]||0),(A?.[1]||0)-(B?.[1]||0)]:null;
+   const act=e.actions.filter(a=>!stamp(a.created_at)||stamp(a.created_at)<=c.p.d);
+   const latest=new Map();for(let a of act)if(!latest.has(a.aid)||+latest.get(a.aid).action_version<+a.action_version)latest.set(a.aid,a);
+   let isNew=e.day>c.ref.d&&e.day<=c.p.d||e.day===c.p.d&&c.ref.d===c.p.d&&e.detected_at>c.ref.as_of_at;
+   let changed=diff&&diff.some(v=>Math.abs(v)>1e-7)||!!current?.has(id)!==!!previous?.has(id)||act.some(a=>!!current?.has(a.ak)!==!!previous?.has(a.ak)||[a.created_at,a.actual_execution_at].some(t=>stamp(t)>c.ref.d&&stamp(t)<=c.p.d));
+   if(e.day>c.p.d||!(changed||isNew))continue;
+   events.push({...e,act:[...latest.values()],diff,net:diff?diff[0]+diff[1]:null});
+ }
+ return events.sort((a,b)=>b.day.localeCompare(a.day)||b.detected_at.localeCompare(a.detected_at));
+}
+function bridge(c,all){
+ let [now,ref]=c.ag(S.term);if(now.profit==null||ref.profit==null)return null;
+ let bars=[],sum=0,action=0;
+ if(all.some(e=>e.diff)){
+  for(let e of all){if(!e.diff)continue;action+=e.diff[1];if(Math.abs(e.diff[0])>1e-6)bars.push({title:e.event_type||e.description,v:e.diff[0],id:e.eid,info:e.description})}
+  if(bars.length>7){let rest=bars.splice(6);bars.push({title:'その他の変化',v:rest.reduce((s,r)=>s+r.v,0)})}
+  if(Math.abs(action)>1e-6)bars.push({title:'対応効果',v:action,info:'アクションによる利益増減の合計'});
+ }else{
+  for(let [key,title] of Object.entries({rev:'売上高',prod:'製造費',buy:'調達費',stock:'保管費',log:'物流費',sale:'販売費',other:'その他費用'})){
+    let v=(now.parts.get(key)||0)-(ref.parts.get(key)||0);if(Math.abs(v)>1e-6)bars.push({title,v})
+  }
+ }
+ let residual=now.profit-ref.profit-bars.reduce((s,r)=>s+r.v,0);
+ if(Math.abs(residual)>1e-6)bars.push({title:'未帰属差額',v:residual,info:'計画差のうち、変化・対応別に帰属していない金額'});
+ return {base:ref.profit,current:now.profit,bars}
+}
+
+
+
+const icoPaths={options:'<path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/>',
+ overview:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ prod:'<path d="M3 21V4a1 1 0 0 1 1-1h3l1 10 6-4v4l7-4v12H3ZM7 17h.5m4 0h.5m4 0h.5"/>',
+ sale:'<path d="M3 18l6-7 4 4 8-10m-6 0h6v6M4 21h16"/>',
+ buy:'<path d="M2 6h12v11H8m-4 0H2v-3m12-5h4l4 5v3h-2m-6 0h2"/><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="18" r="2.3"/>',
+ stock:'<path d="M3 7.1 12 2l9 5.1v10L12 22l-9-4.9ZM3 7.1l9 5 9-5M12 22V12.1M7.5 4.6l9 5"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>',
+ full:'<path d="M8 3H3v5M16 3h5v5M3 16v5h5m8 0h5v-5"/>',
+ small:'<path d="M8 3v5H3M21 8h-5V3M3 16h5v5M16 21v-5h5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 7.5v.1"/>',
+ right:'<path d="m9 5 7 7-7 7"/>',left:'<path d="m15 5-7 7 7 7"/>',down:'<path d="m5 9 7 7 7-7"/>',up:'<path d="m5 15 7-7 7 7"/>',
+ cross:'<path d="m6 6 12 12M6 18 18 6"/>',search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
+ sort:'<path d="M8 4v16m-4-4 4 4 4-4M16 20V4m4 4-4-4-4 4"/>',upload:'<path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/>',download:'<path d="M12 3v13M7 11l5 5 5-5M4 15v5h16v-5"/>'
+};
+const icon=(k,n=18)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icoPaths[k]}</svg>`;
+const logo='<svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c2baff" d="M1 8 16 1l15 7-15 7z"/><path fill="#998aff" d="m1 13 15 7 15-7v5l-15 7-15-7z"/><path fill="#7666ec" d="m1 21 15 7 15-7v4l-15 7-15-7z"/></svg>';
+const I=(k,title,event,cl='ic')=>`<button type="button" class="${cl}" title="${title}" aria-label="${title}" data-do="${event}">${icon(k,cl==='ic'?19:16)}</button>`;
+const fmt=(x,n=0)=>x==null||!Number.isFinite(x)?'—':(Math.abs(x)<.5*10**-n?0:x).toLocaleString('ja-JP',{minimumFractionDigits:n,maximumFractionDigits:n});
+const float=x=>x==null?'—':fmt(x,Math.abs(x-Math.round(x))>.000001?2:0);
+const sign=x=>x==null?'—':Math.abs(x)<1e-8?'0':(x>0?'+':'−')+float(Math.abs(x)),deltaColor=x=>x==null||Math.abs(x)<1e-8?'dim':x>0?'up':'down';
+const change=(n,unit='',prec=1)=>{let x=n==null?null:Math.sign(n)*Math.round((Math.abs(n)+1e-9)*10**prec)/10**prec;return `<span class="delta num ${deltaColor(x)}">${x===null?'—':`${x?`<span class="tri">${x>0?'▲':'▼'}</span>`:''}${fmt(Math.abs(x),prec)}${unit?' '+unit:''}`}</span>`};
+const ratio=(a,b)=>a==null||b==null||b===0?null:100*a/b;
+const seg=(name,list,val)=>`<div class="segment">${list.map(([id,label,disabled])=>`<button data-${name}="${id}" class="${id===val?'active':''}" aria-pressed="${val===id}" ${disabled?'disabled':''}>${label}</button>`).join('')}</div>`;
+const termSwitch=()=>seg('term',[['month','月末'],['year','年度末']],S.term);
+function nav(c){
+ $('#nav').innerHTML=`<div class="brand" aria-label="SCM 経営ダッシュボード">${logo}SCM</div><div class="sep"></div><nav class="tabs" aria-label="画面">${[['overview','全社概況'],['prod','生産'],['sale','販売'],...(db.raw.decision?[['options','対応案']]:[])].map(([k,label])=>`<button class="${S.page===k?'active':''}" data-page="${k}" aria-current="${S.page===k?'page':'false'}">${icon(k)}${label}</button>`).join('')}</nav>
+ <div class="tools">${db.raw.meta?.sample?'<span class="sample">架空データ</span>':''}
+ <label class="date">${icon('calendar',17)}${jp(c.p.d)} ${db.avail.length>1&&!db.raw.decision?icon('down',15):''}
+ ${db.avail.length>1&&!db.raw.decision?`<select id="asof" aria-label="計画の基準日">${db.avail.map((p,i)=>`<option value="${i}" ${S.which===i?'selected':''}>${jp(p.d)}</option>`).join('')}</select>`:''}</label>
+ <div class="sep"></div>${I('db','Goldデータの読み込み・出力','data')}${I(document.fullscreenElement?'small':'full',document.fullscreenElement?'全画面を終了':'全画面表示','full')}</div>`;
+}
+function title(c){
+ let title=S.page==='overview'?(report()?(report().state==='ESCALATE'?'通常運用試算・要再検討':report().state==='PENDING'?'達成見通し（提案）':'達成見通し（通常運用）'):'達成見通し'):names[S.page]+(actualLabel()==='実績'?'実績・見通し':'見通し');
+ let f=+c.p.d.slice(5,7),subtitle=`${f}月末  /  ${c.year}年度末`;
+ return `<div class="sectionTitle"><div class="row titleLeft"><h1>${title}</h1>
+ ${S.page==='overview'?`<span class="period">${subtitle}</span>`:''}<button data-do="info" aria-label="集計定義" class="muted" title="集計定義">${icon('info',17)}</button></div>
+ <div class="control titleRight"><span class="muted">比較基準</span>${seg('compare',[['prev','前日比',!c.prev],['base','計画策定時比']],S.compare)}</div></div>
+ ${!c.prev?'<div class="warn">同じ基準計画の前日データがないため、計画策定時と比較しています。</div>':''}`
+}
+function spark(c,k){
+ const m=c.ag('year')[0],vals=Array(12).fill(null),last=Array(12).fill('');
+ for(let r of m.rows)if(r.kind===k){let i=(+r.day.slice(5,7)+8)%12;
+   if(k==='stock'&&last[i]>r.day)continue;
+   if(k==='stock'&&r.day>last[i])vals[i]=0;
+   last[i]=r.day;vals[i]=(vals[i]||0)+r.v;
+ }
+ if(vals.includes(null)||m.vals[k]==null)return '';
+ let min=Math.min(...vals),max=Math.max(...vals),pts=vals.map((v,i)=>[2+9.2*i,26-22*(v-min)/(max-min||1)]);
+ const line=pts.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join('');
+ let color=grades[k];
+ return `<svg class="spark" viewBox="0 0 106 33" preserveAspectRatio="none" role="img" aria-label="年度内の月別推移"><title>${safe(cats[k])}　4月から3月までの推移</title><defs><linearGradient id="${k}grad" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".3"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${line}L103.2 33H2Z" fill="url(#${k}grad)"/><path d="${line}" stroke="${color}" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function cards(c){
+ return `<div class="cards">${Object.entries(cats).map(([k,title])=>{
+   const link=['prod','sale'].includes(k);
+   let parts=['month','year'].map(term=>{
+     let [now,ref,base]=c.ag(term),u=now.unit[k],n=now.vals[k],r=ref.vals[k],b=base.vals[k];
+     let rate=u===base.unit[k]?ratio(n,b):null,d=(rate!=null&&r!=null&&u===ref.unit[k])?100*(n-r)/b:null;
+     let desc=`${title}　${term==='month'?'月末':'年度末'}\n見通し ${float(n)} ${u||''}　策定時 ${float(b)} ${base.unit[k]||''}　${c.label} ${float(r)} ${ref.unit[k]||''}`;
+     return `<div class="kpart" title="${safe(desc)}"><div class="label">${term==='month'?'月末':'年度末'}</div>
+      <div class="num val">${fmt(rate,1)}${rate!=null?'<span class="pct">%</span>':''}</div>
+      <div class="vol num">${n!=null?float(n)+' '+safe(u):safe(now.coverage[k])}</div>${change(d,'pt')}</div>`
+   }).join('');
+   return `<section class="kpi" style="--k:${grades[k]}" ${link?`tabindex="0" role="button" aria-label="${title}の詳細" data-open="${k}"`:''}><div class="cardTitle"><div class="key">${icon(k,21)}<h2>${title}</h2></div>${spark(c,k)}</div><div class="split">${parts}</div></section>`
+ }).join('')}</div>`
+}
+const swatch=(color,title,cls='sw')=>`<span><i class="${cls}" style="--color:${color}"></i>${safe(title)}</span>`;
+function overview(c){
+ const all=changes(c),w=bridge(c,all),f=S.filter;
+ let rows=all.filter(e=>f==='全て'||e.scope===f);
+ const scopes=['全て','外部','内部'];if(all.some(e=>e.scope==='未分類'))scopes.push('未分類');
+ return cards(c)+`<section class="panel"><div class="panelHead spread"><div class="row wrap"><h2>計画利益の増減要因</h2><span class="unit">百万円</span>${w?`<span class="vline"></span>${change(w.current-w.base,'',Math.abs(w.current-w.base)<1?2:Math.abs((w.current-w.base)-Math.round(w.current-w.base))>1e-6?2:0)}`:''}</div>
+ <div class="control"><div class="legend">${swatch('var(--green)','増加')}${swatch('var(--red)','減少')}${swatch('var(--bar)','利益')}</div>${termSwitch()}</div></div>
+ ${w?'<div class="chartArea"><svg id="water" class="chartCanvas" aria-label="利益の増減を示すウォーターフォール"></svg></div>':'<div class="empty">利益の比較に必要な売上・費用または対象期間のデータがありません。</div>'}</section>
+ <section class="panel"><div class="tableHead spread"><div class="row"><h2>変化と対応状況</h2><span class="count">${rows.length}件　${c.period}・百万円</span></div><div class="filters">${scopes.map(sc=>`<button data-filter="${sc}" class="${sc===f?'active':''}" aria-pressed="${sc===f}">${sc}</button>`).join('')}</div></div>
+ <div class="tablewrap eventtable"><table><thead><tr><th>区分</th><th>検知日</th><th>変化</th><th class="r">利益影響</th><th>対応アクション</th><th class="r">対応効果</th><th class="r">差引額</th><th>状況</th><th></th></tr></thead>
+ <tbody>${rows.map(e=>`<tr tabindex="0" data-event="${safe(e.eid)}">
+ <td>${scopeChip(e)}</td><td class="datecol num">${md(e.day)}</td><td class="txt">${safe(e.description||e.event_type)}</td>
+ <td class="r num">${sign(e.diff?.[0])}</td>
+ <td class="txt actionText">${safe(e.act[0]?.action_id?.startsWith('ACT-')&&report()?report().recommended.map(a=>a.short||a.label).join(' ＋ '):cut(e.act[0]?.description||e.act[0]?.action_type||'通常運用',30))}${e.act.length>1?` <small>ほか${e.act.length-1}件</small>`:''}</td><td class="r num">${sign(e.diff?.[1])}</td><td class="r num impact ${deltaColor(e.net)}">${e.net==null?'<small>未算定</small>':sign(e.net)}</td><td>${statusChip(e.act[0]?.status||e.status)}</td><td class="go">${icon('right',15)}</td></tr>`).join('')}</tbody></table>
+ ${!rows.length?'<div class="empty">該当する変化はありません。</div>':''}</div></section>`
+}
+const scopeChip=e=>`<span class="chip ${e.scope==='外部'?'extern':e.scope==='内部'?'intern':''}">${e.scope}</span>`;
+function statusChip(v){
+ const s=({PROPOSED:'提案',PENDING:'承認待ち',APPROVED:'承認済',EXECUTING:'実行中',IN_PROGRESS:'実行中',COMPLETED:'完了',DONE:'完了',REJECTED:'棄却'})[String(v).toUpperCase()]||String(v||'未設定');
+ return `<span class="chip ${/完了|対応済/.test(s)?'done':/承認待ち|提案|未対応/.test(s)?'wait':/実行|承認済|対応中/.test(s)?'run':''}">${safe(s)}</span>`
+}
+function showTip(el,x,y){
+ let tip=$('#tip');tip.innerHTML=tiplist[el.dataset.tip];tip.style.display='block';
+ let w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.max(8,Math.min(innerWidth-w-10,x+14))+'px';tip.style.top=Math.max(8,y+h+20>innerHeight?y-h-12:y+13)+'px'
+}
+function tipAttr(html,focus=false){
+ return `data-tip="${tiplist.push(html)-1}" ${focus?'tabindex="0"':''}`;
+}
+function axes(high,low,n=4){
+ let range=(high-low)||Math.max(1,Math.abs(high)*.2), rough=range/n,base=10**Math.floor(Math.log10(rough));
+ let step=[1,1.5,2,2.5,3,4,5,6,8,10].find(t=>t*base>=rough)*base;
+ let min=Math.floor(low/step)*step,max=Math.ceil(high/step)*step;
+ if(max===min)max+=step;
+ return {min,max,step,nums:Array.from({length:Math.round((max-min)/step)+1},(_,i)=>min+step*i)}
+}
+function guides(t,L,R,Y){
+ return t.nums.map(v=>`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#30333a" stroke-dasharray="3 4"/><text x="${L-14}" y="${Y(v)+4.5}" text-anchor="end" class="axis num">${fmt(v,Math.max(0,Math.ceil(-Math.log10(t.step)))+(t.step<1?1:0))}</text>`).join('')
+}
+function cut(s,n){s=String(s||'');return s.length<=n?s:s.slice(0,Math.max(1,n-1))+'…'}
+function waterfall(c){
+ const svg=$('#water');if(!svg)return;
+ let w=bridge(c,changes(c)),arr=[{total:true,v:w.base,title:c.label},...w.bars,{total:true,v:w.current,title:'当日試算'}];
+ let running=w.base,all=[w.base];
+ arr.forEach((r,i)=>{r.before=running;if(!r.total)running+=r.v;r.after=running;all.push(running)});
+ let H=svg.clientHeight,W=svg.clientWidth,hi=Math.max(...all),lo=Math.min(...all);
+ let span=hi-lo||Math.max(1,Math.abs(hi)*.12),space=span*.38;
+ let ax=axes(hi+span*.14,lo-space,4);
+ const L=Math.max(45,Math.max(...ax.nums.map(v=>float(v).length))*8+19),R=W-8,T=22,B=H-34;
+ const Y=v=>B-(v-ax.min)*(B-T)/(ax.max-ax.min),step=(R-L)/arr.length,bw=Math.min(98,step*.57),txtSize=Math.max(3,Math.floor(step/14.8));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let out=`<defs><linearGradient id="bar" x2="0" y2="1"><stop stop-color="#ac9fff"/><stop offset="1" stop-color="#8c7af6"/></linearGradient></defs>`+guides(ax,L,R,Y);
+ arr.forEach((r,i)=>{
+  let x=L+step*(i+.5),a=Y(r.before),b=Y(r.after),zero=Y(Math.max(ax.min,Math.min(ax.max,0))),y=r.total?Math.min(zero,b):Math.min(a,b),h=Math.max(1,r.total?Math.abs(zero-b):Math.abs(a-b));
+  let color=r.total?'#dfdaff':r.v>=0?'#4adab1':'#ff7d85';
+  if(i<arr.length-1)out+=`<path d="M${x+bw/2} ${b}h${step-bw}" stroke="#777e8d" stroke-dasharray="4 4" fill="none"/>`;
+  let event=r.id?`data-event="${safe(r.id)}"`:'';
+  let tip=`<strong>${safe(r.title)}</strong>${r.info?`<div>${safe(r.info)}</div>`:''}<div class="spread"><span>${r.total?'利益':'利益影響'}</span><b>${r.total?float(r.v):sign(r.v)} 百万円</b></div>`;
+  out+=`<g><rect x="${x-bw/2}" width="${bw}" y="${y}" height="${h}" rx="${Math.min(h/3,3)}" fill="${r.total?'url(#bar)':color}"/>
+  <text x="${x}" y="${y-8}" text-anchor="middle" fill="${color}" class="chartvar num">${r.total?float(r.v):sign(r.v)}</text>
+  <text x="${x}" y="${H-9}" text-anchor="middle" class="xl">${safe(cut(r.title,txtSize))}</text>
+  <rect class="hitrect ${r.id?'interactive':''}" x="${x-step/2+1}" y="0" width="${step-2}" height="${H}" fill="transparent" ${event} ${tipAttr(tip,true)} aria-label="${safe(r.title)} ${float(r.v)} 百万円"/></g>`
+ });
+ svg.innerHTML=out;
+}
+
+
+const actualLabel=()=>['cumulative_with_actuals','as_of_start'].includes(db.raw.meta?.basis)?'実績':'前日まで';
+
+const intTerm=()=>S.interval==='daily'?'month':'year';
+function byDimension(c,dim){
+ let k=S.page,m=new Map(),col=dim==='item'?'it':'cu',nm=dim==='item'?db.items:db.clients;
+ let series=c.ag(intTerm());let u=series[0].unit[k];
+ series.forEach((g,i)=>{
+  for(let r of g.rows)if(r.kind===k&&!(r.it==='未分類'&&r.cu==='未分類'&&r.v===0)&&(!S.selection.it||col==='it'||r.it===S.selection.it)&&(!S.selection.cu||col==='cu'||r.cu===S.selection.cu)){
+   let id=r[col];
+   if(!m.has(id))m.set(id,{id,name:nm.get(id)||id,v:[0,0,0]});
+   m.get(id).v[i]+=r.v;
+  }
+ });
+ let out=[...m.values()].map(r=>{
+  let [n,ref,b]=r.v.map((v,i)=>series[i].vals[k]==null||series[i].unit[k]!==u?null:v);
+  return {...r,now:n,base:b,ref,diff:n==null||ref==null?null:n-ref,rate:ratio(n,b),gap:n==null||b==null?null:n-b}
+ });
+ let sort=S.sort[dim]||{k:'now',d:-1};
+ let q=(S.search[dim]||'').toLowerCase();
+ return out.filter(r=>(r.name+' '+r.id).toLowerCase().includes(q)).sort((a,b)=>{
+  if(a[sort.k]==null||b[sort.k]==null)return (a[sort.k]==null)-(b[sort.k]==null);
+  return sort.d*(sort.k==='name'?a.name.localeCompare(b.name,'ja'):a[sort.k]-b[sort.k]);
+ })
+}
+function detailTable(c,dim){
+ let items=byDimension(c,dim),unit=c.ag(intTerm())[0].unit[S.page]||'',perPage=10,page=Math.min(Math.max(0,Math.ceil(items.length/perPage)-1),S.pageno[dim]||0);
+ let columns=[['name',dim==='item'?'品目':'顧客'],['base','計画'],['now','見通し'],['diff',c.label+'比'],['rate','計画比']];
+ if(S.page==='prod'){columns.splice(2,0,...(S.compare==='prev'?[['ref','前日見通し']]:[]));if(S.compare==='prev')columns.splice(-1,0,['gap','計画差'])}
+ let sort=S.sort[dim]||{k:'now',d:-1},which=dim==='item'?'it':'cu';
+ let cell=(r,k)=>{
+   if(k==='name')return `<td class="longkey" title="${safe(r.name+'  '+r.id)}">${safe(r.name)}</td>`;
+   if(k==='rate')return `<td class="r num"><div class="row ratiotd">${r.rate==null?'—':`<span class="ratiobar"><i style="width:${Math.max(0,Math.min(100,r.rate/1.2))}%"></i></span><b>${fmt(r.rate,1)}%</b>`}</div></td>`;
+   let diff=['gap','diff'].includes(k);
+   return `<td class="r num ${diff?deltaColor(r[k]):k==='now'?'':'dim'}">${diff?sign(r[k]):k==='now'?'<b>'+float(r[k])+'</b>':float(r[k])}</td>`
+ };
+ return `<div class="tablewrap"><table><thead><tr>${columns.map(([k,name])=>`<th class="${k==='name'?'':'r'}" ${sort.k===k?`aria-sort="${sort.d===1?'ascending':'descending'}"`:''}><button class="sort ${sort.k===k?'on':''}" data-sort="${dim}" data-col="${k}">${name}${icon(sort.k===k?sort.d>0?'up':'down':'sort',13)}</button></th>`).join('')}</tr></thead><tbody>
+ ${items.slice(page*perPage,(page+1)*perPage).map(r=>`<tr data-link="${which}" data-id="${safe(r.id)}" tabindex="0" aria-selected="${S.selection[which]===r.id}" class="${S.selection[which]===r.id?'selected':''}">${columns.map(([k])=>cell(r,k)).join('')}</tr>`).join('')}
+ </tbody></table>${items.length?'':'<div class="empty">該当するデータがありません。</div>'}</div>${items.length>perPage?`<div class="pager">${page*perPage+1}–${Math.min((page+1)*perPage,items.length)} / ${items.length}件<button class="ic" aria-label="前のページ" data-prev="${dim}" ${page?'':'disabled'}>${icon('left',15)}</button><button class="ic" aria-label="次のページ" data-next="${dim}" ${(page+1)*perPage>=items.length?'disabled':''}>${icon('right',15)}</button></div>`:''}`
+}
+function timeSeries(c){
+ let k=S.page,all=c.ag(intTerm()),unit=all[0].unit[k],daily=S.interval==='daily',names=[],dates=[],buckets=[];
+ let [a,b]=periods(c.p.d,intTerm());
+ for(let d=a;d<=b;d=addDay(daily?d:me(d),1)){
+  names.push(daily?+d.slice(8)+'日':+d.slice(5,7)+'月');dates.push(d);buckets.push(daily?d:d.slice(0,7))
+ }
+ let values=all.map(g=>{
+   if(g.vals[k]==null||g.unit[k]!==unit)return null;
+   const map=new Map();
+   for(let r of g.rows){
+    if(r.kind!==k||S.selection.it&&S.selection.it!==r.it||S.selection.cu&&S.selection.cu!==r.cu)continue;
+    let key=daily?r.day:r.day.slice(0,7);map.set(key,(map.get(key)||0)+r.v)
+   }
+   return buckets.map(b=>map.get(b)||0)
+ });
+ return {names,dates,values,totals:values.map(v=>v?v.reduce((a,b)=>a+b,0):null),unit,daily}
+}
+function detail(c){
+ let k=S.page,ts=timeSeries(c),[n,r,b]=ts.totals;
+ let table=dim=>`<section class="panel"><div class="spread tableHead">
+ <div class="row"><h2>${dim==='item'?'品目別':'顧客別'}</h2><small>${safe(ts.unit)}</small></div>
+ <label class="search">${icon('search',15)}<input data-search="${dim}" placeholder="${dim==='item'?'品目':'顧客'}を検索" value="${safe(S.search[dim])}" type="search" aria-label="${dim==='item'?'品目':'顧客'}を検索"></label></div>
+ <div id="tab-${dim}">${detailTable(c,dim)}</div></section>`;
+ let title=ts.daily?c.p.d.slice(0,4)+'年'+(+c.p.d.slice(5,7))+'月':c.year+'年度';
+ return `<section class="time panel"><div class="spread panelHead detailhead"><div class="row wrap">
+ <h2>${title}　${cats[k]}の推移</h2><span class="unit">${safe(ts.unit)}</span>
+ ${Object.entries(S.selection).filter(([d,i])=>i).map(([d,i])=>`<button class="filterTag" data-reset="${d}">${safe((d==='it'?db.items:db.clients).get(i)||i)} ${icon('cross',14)}</button>`).join('')}</div>
+ <div class="control detailButtons"><div class="legend">${swatch('#9b90fc',actualLabel())}${swatch('#665f9e','見通し')}${swatch('#e1e6f1',c.label,'rule dash')}</div>
+ ${seg('interval',[['daily','日次'],['monthly','月次']],S.interval)}</div></div>
+ <div class="quick">
+ <div><div class="muted">${ts.daily?'月末':'年度末'}見通し</div><div class="num number">${float(n)}<small>${safe(ts.unit)}</small></div></div><div class="vline"></div>
+ <div><div class="muted">策定時の計画</div><div class="num number">${float(b)}<small>${safe(ts.unit)}</small></div></div>
+ <div><div class="muted">計画比</div><div class="num number">${fmt(ratio(n,b),1)}<small>%</small></div></div>
+ <div><div class="muted">${c.label}比</div><div class="num number ${deltaColor(n==null||r==null?null:n-r)}">${n==null||r==null?'—':sign(n-r)}<small>${safe(ts.unit)}</small></div></div>
+ </div>
+ ${n==null?`<div class="empty">集計できません（${safe(c.ag(intTerm())[0].coverage[k])}）</div>`:'<div class="chartArea"><svg id="timeChart" class="chartCanvas" aria-label="時系列"></svg></div>'}</section>
+ <div class="${k==='sale'?'itemtables':'lower'}">${k==='sale'?table('client'):''}${table('item')}</div>`
+}
+function drawTime(c){
+ let svg=$('#timeChart');if(!svg)return;
+ let ts=timeSeries(c),[val,ref,base]=ts.values,all=ts.values.slice(0,2).filter(Boolean).flat(),H=svg.clientHeight,W=svg.clientWidth,lo=Math.min(0,...all),hi=Math.max(0,...all);
+ let ax=axes(hi===lo?1:hi*1.08,lo,5),L=Math.max(47,Math.max(...ax.nums.map(x=>float(x).length))*8+20),R=W-10,T=24,B=H-35,Y=v=>B-(v-ax.min)*(B-T)/(ax.max-ax.min),step=(R-L)/val.length,X=i=>L+(i+.5)*step,bw=Math.min(step*.63,68);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let cutoff=ts.dates.filter(d=>(ts.daily?d:me(d))<c.p.d).length;
+ let markup=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#46416f"/><rect width="2" height="6" fill="#756cb4"/></pattern></defs>`+guides(ax,L,R,Y),hit='';
+ if(cutoff<val.length&&cutoff>0){
+  let x=L+cutoff*step;
+  markup+=`<rect x="${x}" y="${T}" height="${B-T}" width="${R-x}" fill="#9387f608"/><path d="M${x} ${T}V${B}" stroke="#a198ef" stroke-dasharray="4 3"/><text x="${Math.min(R-5,Math.max(95,x))}" y="14" fill="#c0bafa" font-size="13" text-anchor="${x>R-75?'end':x<L+75?'start':'middle'}">${ts.daily?'基準日 '+md(c.p.d):'見通し'}</text>`
+ }
+ let lastLabel=-100;
+ val.forEach((v,i)=>{
+  let x=X(i),y=Y(v),bottom=Y(0),past=i<cutoff;
+  markup+=`<rect x="${x-bw/2}" y="${Math.min(y,bottom)}" width="${bw}" height="${Math.abs(y-bottom)}" rx="3" fill="${past?'#9e93ff':'url(#hatch)'}"/>`;
+  if(!ts.daily||x-lastLabel>39){markup+=`<text x="${x}" y="${H-10}" text-anchor="middle" class="axis num">${ts.names[i]}</text>`;lastLabel=x}
+  let tip=`<strong>${ts.daily?jp(ts.dates[i]):ts.dates[i].slice(0,4)+'年'+ts.names[i]}</strong>`+[[past?actualLabel():'見通し',v],[c.label,ref?.[i]],...(S.compare==='prev'?[['計画策定時',base?.[i]]]:[])].map(([l,a])=>`<div class="spread"><span>${l}</span><b>${float(a)} ${safe(ts.unit)}</b></div>`).join('');
+  hit+=`<rect class="hitrect" x="${x-step/2}" y="0" width="${step}" height="${B+15}" fill="transparent" ${tipAttr(tip,true)} aria-label="${ts.names[i]} ${float(v)}"/>`
+ });
+ if(ref)markup+=`<path d="${ref.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" stroke="#dfe4ef" stroke-width="2" fill="none" stroke-linejoin="round" stroke-dasharray="5 4"/>`+ref.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="#f4f5ff"/>`).join('');
+ svg.innerHTML=markup+hit
+}
+
+
+
+/*EXTRA*/
+function render(){
+ const c=context();nav(c);hideTip();
+ $('#content').innerHTML=S.page==='options'?choices():title(c)+(S.page==='overview'?overview(c):detail(c));chartDraw();
+}
+function chartDraw(){tiplist=[];const c=context();if(S.page==='overview')waterfall(c);else drawTime(c)}
+function resetDetail(){S.selection={};S.search={};S.sort={};S.pageno={}}
+function updateTable(dim){let dest=$('#tab-'+dim);if(dest)dest.innerHTML=detailTable(context(),dim)}
+function modal(title,body){
+ const el=$('#modal');hideTip();el.innerHTML=`<div class="closeRow"><h2 id="dialogTitle">${safe(title)}</h2>${I('cross','閉じる','close')}</div>`+body;
+ if(!el.open)el.showModal();
+}
+function openData(){
+ const c=context();
+ modal('Goldデータ',`<p>${db.raw.meta?.sample?'サンプルデータ':'読み込み済みデータ'}　${jp(c.p.d)}　計画ID ${safe(c.p.pid)}</p>
+ <div class="dialogFoot"><button class="primary" data-do="import">${icon('upload')}ファイルを読み込む</button>
+ <button class="borderBtn" data-do="save">${icon('download')}表示データをJSONで保存</button></div>
+ <div class="error" id="error" role="alert"></div><h3>読み込み形式</h3>
+ <p>6テーブルを配列として格納したJSONファイル、または以下のUTF-8のCSVファイルをまとめて選択してください。</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0">${NAMES.map(k=>`<code>${k}.csv</code>`).join('')}</div>
+ <p>ファイルはブラウザ内で処理します。再読み込み時には初期データに戻ります。</p>
+ <details><summary>テーブル定義と集計条件</summary>
+ <p>各計画は対象年度の全期間を含むスナップショットを指定してください。差分データは事前に復元し、経過日は実績、残期間は見通しを入れます。基準日は日本時間、金額は円です。JSONで meta.basis を cumulative_with_actuals に設定すると経過日を実績と表示します。</p>
+ <ul><li><code>g_plan</code> は plan_id、as_of_at、plan_type、baseline_plan_id、plan_status、horizon_start、horizon_end を使用。BASELINE を策定時とし、当日・前日には採用計画を優先します。NO_ACTION、候補、検証失敗は比較から除外します。</li>
+ <li><code>g_plan_daily</code> は plan_id、plan_date、record_type と各数値を使用。生産 PRODUCTION、調達 PROCUREMENT、在庫 INVENTORY は quantity、quantity_uom、販売 SALES は revenue_amount。費用は incremental_cost_amount。表示名は item_name、customer_name、省略時はIDです。</li>
+ <li><code>g_event</code> は event_id、detected_at、event_type、description。外部・内部の区分は <code>g_event.event_scope</code> の EXTERNAL / INTERNAL を参照します。省略時は未分類です。</li><li><code>g_action</code> は action_id、action_version、created_at、description、status、owner_id、planned_execution_at。<code>g_event_action</code> は event_id、action_id、action_version で結合します。</li><li><code>g_plan_context</code> は plan_id、context_type（EVENT / ACTION）、context_id、context_version を使います。</li>
+ <li>影響額は任意です。<code>g_plan_daily</code> に record_type=IMPACT、event_id、impact_amount（利益の符号付き円額）を入れます。対応効果の行には action_id も指定します。計画ごとに策定時からの累積寄与を対象日に計上し、重複計上は避けてください。</li>
+ <li>同じアクションが複数の事象に関わる場合は重複しない帰属額だけを指定します。未帰属分は計画差との差額で表示します。</li></ul>
+ </details><div class="dialogFoot"><button class="borderBtn" data-do="sample">初期データに戻す</button><button class="borderBtn" data-do="info">集計定義</button></div>`)
+}
+function info(){
+ let c=context();
+ modal('集計定義',`<p>基準日　${jp(c.p.d)}<br>比較先　${c.label}（${jp(c.ref.d)}）<br>計画策定時　${jp(c.base.d)}</p>
+ <h3>計画比と変化幅</h3><p>計画比は当日試算 ÷ 策定時の計画。変化幅（pt）は最新の計画比から比較先の計画比を引いた値です。緑は増加、赤は減少を表します。調達量・在庫量は増加が改善を意味するとは限りません。</p>
+ <h3>対象期間</h3><p>月末は基準月の1日から末日まで、年度末は4月1日から翌年3月31日までの合計です。在庫は各期末の残高です。カードの折れ線は4月から翌3月の月別値です。</p>
+ <h3>利益と影響額</h3><p>計画利益は売上高から調達・製造・物流などの増分費用を引いた額です。会計上の営業利益とは異なります。一覧の差引額は、変化による利益影響と対応効果の合計です。前日比は前日公表の会社見通しとの差額です。影響額は当日の入力を順に反映した試算です。対応効果は組み合わせ全体で1回計上します。未帰属差額には前提差や計画期間の移動を含みます。</p>
+ <p>個別の影響額がない場合、グラフは売上・費用別の差額を表示します。比較期間に新たに検知された事象、計画への反映・影響額・対応に変化があった事象が一覧の対象です。</p>
+ <h3>生産・販売</h3><p>日次は基準月、月次は当年度です。前日までの値と残期間の見通しを合算しています。表の行を選ぶとグラフと関連する明細を絞り込めます。</p>
+ <div class="dialogFoot"><button class="borderBtn" data-do="data">Goldデータ</button></div>`)
+}
+function eventDetail(id){
+ let c=context(),e=changes(c).find(x=>x.eid===id);if(!e)return;
+ const amount=v=>`<span class="num ${deltaColor(v)}">${v==null?'未算定':sign(v)}</span>`;
+ modal(e.event_type||e.description,`<div class="row wrap">${scopeChip(e)} <small>${jp(e.day)} 検知　${safe(e.eid)}</small></div>
+ <p style="font-size:1.04rem;color:#f5f7fb;margin:14px 0 8px">${safe(e.description)}</p>
+ ${e.before_value!=null&&e.after_value!=null?`<p>${safe(e.target_id)}　${safe(e.before_value)} → ${safe(e.after_value)}</p>`:''}
+ <h3>${c.period}の利益影響　<small>${c.label}比・百万円</small></h3><div class="split">
+ <div><small>変化による影響</small><div class="figure">${amount(e.diff?.[0])}</div></div>
+ <div><small>対応効果</small><div class="figure">${amount(e.diff?.[1])}</div></div></div>
+ <div class="spread" style="padding:12px 3px 4px"><b>差引影響額</b><span class="figure">${amount(e.net)}</span></div>
+ ${e.published?`<h3>外部資料　${safe(e.published)}</h3><p>${safe(e.evidence)}</p>`:''}
+ ${Array.isArray(e.paths)&&e.paths.length?`<h3>関連経路</h3>${e.paths.slice(0,10).map(p=>`<p style="overflow-wrap:anywhere">${safe(p)}</p>`).join('')}`:''}
+ <h3>対応アクション</h3>${e.act.map(a=>`<div class="actionbox"><div class="spread"><b>${safe(a.description||a.action_type)}</b>${statusChip(a.status)}</div>
+ <p style="margin-top:9px">${a.owner_id?'担当　'+safe(a.owner_id):''}　${a.actual_execution_at?'実行日　'+jp(stamp(a.actual_execution_at)):a.planned_execution_at?'実行予定　'+jp(stamp(a.planned_execution_at)):''}</p>
+ <small>${safe(a.aid)}　${db.scope.get(c.p.pid)?.has(a.ak)?'試算に反映':'試算への反映なし'}</small></div>`).join('')||'<p>アクションは登録されていません。</p>'}
+ ${e.source_ref?`<p style="margin-top:12px;word-break:break-all">情報源　${safe(e.source_ref)}</p>`:''}`)
+}
+function navigate(page){S.page=page;resetDetail();S.interval=S.term==='year'?'monthly':'daily';render();window.scrollTo(0,0)}
+function hideTip(){$('#tip').style.display='none'}
+function handle(el){
+ let a=el.dataset,c=context();
+ if(a.page||a.open){navigate(a.page||a.open);return}
+ if(a.compare){S.compare=a.compare;S.filter='全て';S.pageno={};S.sort={};render();return}
+ if(a.term){S.term=a.term;render();return}
+ if(a.filter){S.filter=a.filter;render();return}
+ if(a.event){eventDetail(a.event);return}
+ if(a.interval){S.interval=a.interval;S.pageno={};render();return}
+ if(a.link){if(S.selection[a.link]===a.id)delete S.selection[a.link];else S.selection[a.link]=a.id;S.pageno[a.link==='it'?'client':'item']=0;render();return}
+ if(a.reset){delete S.selection[a.reset];S.pageno={};render();return}
+ if(a.sort){let z=a.sort,prev=S.sort[z]||{k:'now',d:-1};S.sort[z]={k:a.col,d:prev.k===a.col?-prev.d:a.col==='name'?1:-1};S.pageno[z]=0;updateTable(z);return}
+ if(a.prev||a.next){let z=a.prev||a.next;S.pageno[z]=Math.max(0,(S.pageno[z]||0)+(a.prev?-1:1));updateTable(z);return}
+ switch(a.do){
+  case 'close':$('#modal').close();break;
+  case 'import':$('#file').click();break;
+  case 'info':info();break;
+  case 'data':openData();break;
+  case 'sample':loadData(demoData());$('#modal').close();break;
+  case 'save':{let file=new Blob([JSON.stringify(db.raw)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=`scm_gold_${c.p.d}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
+  case 'full':if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>modal('全画面表示','<p>この環境ではブラウザの全画面機能をご利用ください。</p>'));else modal('全画面表示','<p>ブラウザの全画面機能をご利用ください。</p>');break;
+ }
+}
+const clickTarget='button,[data-open],[data-event],[data-link]';
+document.addEventListener('click',e=>{let el=e.target.closest(clickTarget);if(el)handle(el);if(e.target===$('#modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)e.target.close()}});
+document.addEventListener('change',e=>{if(e.target.id==='asof'){S.which=+e.target.value;S.filter='全て';resetDetail();render()}});
+document.addEventListener('input',e=>{let d=e.target.dataset.search;if(d){S.search[d]=e.target.value;S.pageno[d]=0;updateTable(d)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-link],[data-open],[data-event]')){e.preventDefault();handle(e.target)}});
+document.addEventListener('mousemove',e=>{let el=e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY);else hideTip()});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-tip]')){let r=e.target.getBoundingClientRect();showTip(e.target,r.x+r.width/2,r.y+30)}else hideTip()});
+document.addEventListener('focusout',hideTip);document.addEventListener('scroll',hideTip,true);
+document.addEventListener('fullscreenchange',()=>{nav(context());chartDraw()});
+let resizeHandle;
+window.addEventListener('resize',()=>{clearTimeout(resizeHandle);resizeHandle=setTimeout(chartDraw,55)});
+$('#file').addEventListener('change',async function(){
+ if(!this.files.length)return;
+ let last=db,old=structuredClone(S);
+ try{let data=await readFiles(this.files);loadData(data);$('#modal').close()}
+ catch(e){db=last;Object.assign(S,old);cache.clear();render();openData();$('#error').textContent='読み込めませんでした。'+e.message}
+ finally{this.value=''}
+});
+loadData(demoData());
+
+
+</script></body></html>

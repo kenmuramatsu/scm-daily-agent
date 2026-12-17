@@ -1,0 +1,5 @@
+party_id,party_name,party_role,industry,parent_party_id
+S1,北湾原料,SUPPLIER,,
+S2,南港化成,SUPPLIER,,
+CA,東都電子,CUSTOMER,,
+CB,西部工材,CUSTOMER,,

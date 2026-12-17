@@ -1,0 +1,3 @@
+substitution_id,original_item_id,substitute_item_id,operation_id,substitution_ratio,approval_status
+SUB1,R,R2,A1,1,APPROVED
+SUB2,R,R2,B1,1,APPROVED

@@ -1,0 +1,7 @@
+resource_id,from_item_id,to_item_id,changeover_time,changeover_cost
+REACTOR,A,B,1,100000
+REACTOR,B,A,3,300000
+REACTOR,A,C,3,300000
+REACTOR,C,A,2,200000
+REACTOR,B,C,1,100000
+REACTOR,C,B,3,300000

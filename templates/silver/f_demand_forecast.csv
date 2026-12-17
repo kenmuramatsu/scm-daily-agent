@@ -1,0 +1,1 @@
+forecast_version,customer_id,item_id,sales_channel_id,ship_to_location_id,period_start,forecast_qty,forecast_lower_qty,forecast_upper_qty,forecast_created_at,forecast_basis

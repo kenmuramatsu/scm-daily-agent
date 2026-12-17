@@ -1,0 +1,4 @@
+﻿side,party_id,party_name,item_id,period_from,period_to,observed_order_amount_jpy,share_within_item,open_quantity,approved_supplier_count
+CUSTOMER,CB,西部工材,B,2026-09-18,2026-12-16,165600000.0,1.0,60.0,
+CUSTOMER,CA,東都電子,A,2026-09-18,2026-12-16,165000000.0,1.0,40.0,
+SUPPLIER,S1,北湾原料,R,2026-09-18,2026-12-16,2400000.0,1.0,0.0,1

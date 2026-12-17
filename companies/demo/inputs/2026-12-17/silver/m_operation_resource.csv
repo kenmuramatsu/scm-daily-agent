@@ -1,0 +1,7 @@
+operation_id,resource_id,required_qty_per_batch,fixed_usage_qty,usage_start_offset,usage_duration,alternative_group_id
+A1,REACTOR,8,0,,8,
+A1,STEAM,10,0,,8,
+A2,REACTOR,8,0,,8,
+A2,STEAM,5,0,,8,
+B1,REACTOR,8,0,,8,
+B1,STEAM,10,0,,8,

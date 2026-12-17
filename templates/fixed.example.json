@@ -1,0 +1,20 @@
+{
+  "fixed_flows": [
+    {
+      "date": "2026-12-18",
+      "item_id": "A",
+      "location_id": "P1",
+      "route_id": "RA",
+      "origin_location_id": "P1",
+      "quantity": 8,
+      "gold_type": "PRODUCTION"
+    }
+  ],
+  "fixed_resource_usage": [
+    {
+      "date": "2026-12-17",
+      "resource_id": "REACTOR",
+      "quantity": 8
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+item_id,location_id,safety_stock_qty,max_stock_qty,storage_resource_id,lot_size,storage_condition
+R,P1,0,500,,,
+R2,P1,0,500,,,
+I,P1,0,500,,,
+W,P1,0,500,,,
+A,P1,0,500,,,
+B,P1,0,500,,,
+A,CWH,0,300,,,
+B,CWH,0,300,,,

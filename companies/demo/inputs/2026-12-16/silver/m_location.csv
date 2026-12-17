@@ -1,0 +1,5 @@
+location_id,location_name,location_type,parent_location_id,owner_party_id,country
+P1,P1,PLANT,,,
+CWH,CWH,CUSTOMER,,,
+S1LOC,S1LOC,SUPPLIER,,,
+S2LOC,S2LOC,SUPPLIER,,,

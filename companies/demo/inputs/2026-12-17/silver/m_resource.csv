@@ -1,0 +1,6 @@
+resource_id,resource_name,resource_type,location_id,capacity_uom,constraint_type
+SUP1,SUP1,SUPPLY,P1,t,
+SUP2,SUP2,SUPPLY,P1,t,
+REACTOR,REACTOR,MACHINE,P1,h,
+STEAM,STEAM,UTILITY,P1,t,
+TRUCK,TRUCK,TRANSPORT,P1,t,

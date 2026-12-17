@@ -1,0 +1,1 @@
+sales_order_line_id,customer_id,item_id,contract_id,sales_channel_id,ship_to_location_id,order_qty,delivered_qty,requested_delivery_date,promised_delivery_date,unit_price,currency,status,order_date,shortage_penalty_per_unit

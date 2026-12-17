@@ -1,0 +1,9 @@
+﻿event_id,detected_at,event_scope,event_type,target_id,description,source_ref,before_value,after_value,status,published,evidence,assumption,watch_id,paths,note
+EV-2026-12-17-001,2026-12-17,INTERNAL,保全停止分,REACTOR / 2026-12-18,REACTOR / 2026-12-18 保全停止分 0 → 8 ほか1件,f_resource_capacity.csv,0,8,試算済,,,,,"[""resource:REACTOR -> operation:A2 -> item:A -> customer:CA"",""resource:REACTOR -> operation:B1 -> item:B -> customer:CB""]",
+EV-2026-12-17-002,2026-12-17,INTERNAL,在庫量,R / P1 / L-R,R / P1 / L-R 在庫量 25 → 20,f_inventory.csv,25,20,試算済,,,,,"[""item:R -> operation:A1 -> operation:A2 -> item:A -> customer:CA"",""item:R -> operation:B1 -> item:B -> customer:CB""]",
+EV-2026-12-17-003,2026-12-17,INTERNAL,注文量,SOB,SOB 注文量 50 → 60,f_sales_order.csv,50,60,試算済,,,,,"[""customer:CB"",""item:B -> customer:CB""]",
+EV-2026-12-17-004,2026-12-17,EXTERNAL,原料供給制限,原料Rの供給元S1,北湾原料が出荷制限を発表（仮定・SUP1の供給能力を7日間80%減）,https://example.invalid/notice/0,30,6,試算済,2026-12-17,架空のシナリオ。北湾原料が出荷制限を発表,SUP1の供給能力を7日間80%減,W1,"[""item:R -> operation:A1 -> operation:A2 -> item:A -> customer:CA"",""item:R -> operation:B1 -> item:B -> customer:CB""]",
+EV-2026-12-17-005,2026-12-17,EXTERNAL,原料価格改定,原料Rの変動単価,北湾原料が値上げを公表（仮定・当期間の新規買付価格を20%引上げ）,https://example.invalid/notice/1,"40,000","48,000",試算済,2026-12-17,架空のシナリオ。北湾原料が値上げを公表,当期間の新規買付価格を20%引上げ,W2,"[""item:R -> operation:A1 -> operation:A2 -> item:A -> customer:CA"",""item:R -> operation:B1 -> item:B -> customer:CB""]",
+EV-2026-12-17-006,2026-12-17,EXTERNAL,販売先の増産,顧客CAの製品A,東都電子が増産計画を公表（仮定・出荷見込みを20%増、受注と相殺）,https://example.invalid/notice/2,40,48,試算済,2026-12-17,架空のシナリオ。東都電子が増産計画を公表,出荷見込みを20%増、受注と相殺,W3,"[""customer:CA"",""item:A -> customer:CA""]",
+EV-2026-12-17-007,2026-12-17,EXTERNAL,事業再編,顧客CB・製品Bの契約継続性,西部工材が事業再編を検討,https://example.invalid/notice/3,,,要確認,2026-12-17,架空のシナリオ。西部工材が事業再編を検討,,W4,"[""customer:CB"",""item:B -> customer:CB""]",影響仮定の承認待ち
+EV-2026-12-17-008,2026-12-17,INTERNAL,対応案の効果,全体,複数の変化に対する一括対応,portfolio.csv,,,試算済,,,,,[],
