@@ -3,11 +3,13 @@ import argparse,sys
 from agent.iohub import *
 from agent.pipeline import run,verify
 from agent.external import collect
+from agent.consumption import customer_preview
 from decision_os import decide
 def main():
     parser=argparse.ArgumentParser(description="SCM 日次試算")
-    parser.add_argument("command",choices=['demo','init','inspect','ingest','seal','collect','run','daily','verify','decision'])
+    parser.add_argument("command",choices=['demo','init','inspect','ingest','seal','forecast','collect','run','daily','verify','decision'])
     parser.add_argument('--company');parser.add_argument('--date',default=today())
+    parser.add_argument('--customer',help='forecast の顧客ID')
     parser.add_argument('--action',choices=['approve','reject','hold','record','review','withdraw'])
     for k in ['actor','role','note']:parser.add_argument('--'+k,default='')
     opt=parser.parse_args();cmd=opt.command
@@ -19,6 +21,7 @@ def main():
     if cmd=='inspect':return inspect(org)
     if cmd=='ingest':ingest(org,day);return '取込済み。確認後 seal'
     if cmd=='seal':seal(org,day);return '入力確定 '+day
+    if cmd=='forecast':return customer_preview(org,day,opt.customer)
     if cmd=='collect':
         cfg=read(org/'company.json')
         check(cfg['external_mode']!='inbox' and day==today(),'外部取得設定・日付を確認')

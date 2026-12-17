@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 import pandas as pd
 from scm_compute import SCHEMA, Tables
 from scm_compute.schema import jsonable
+from scm_compute.consumption import synthetic, eligible
 ROOT=Path(__file__).resolve().parents[1]
 JST=timezone(timedelta(hours=9))
 def today():return datetime.now(JST).date().isoformat()
@@ -75,6 +76,17 @@ def load_silver(folder,day,cfg):
         t.data['f_inventory']=inv
     else:check(cfg.get("allow_empty_inventory") is True,'在庫データなし')
     check(not t.data['f_sales_order'].empty,'受注データなし')
+    sales=t.data['f_sales_order']
+    check(not synthetic(sales).any(),'Silver受注に仮需要を含めないでください')
+    eligible(sales)  # reject missing / ambiguous classification before sealing
+    forecast=t.data["f_demand_forecast"]
+    if not forecast.empty:
+        check(forecast.forecast_version.notna().all() and forecast.forecast_version.nunique()==1,
+              "明示的に1版の需要予測を選択")
+        check("forecast_basis" in forecast and forecast.forecast_basis.fillna("").eq("DELIVERY").all(),
+              "総納入需要の予測を DELIVERY で指定してください")
+        check("forecast_created_at" in forecast and pd.to_datetime(forecast.forecast_created_at,format="mixed").le(pd.Timestamp(day)).all(),
+              "予測作成日時が未設定又は基準日より後です")
     for n,col in [('f_sales_order','order_date'),('f_execution_event','event_at'),('f_purchase_order','order_date')]:
         if col in t.data[n]:
             check(not (pd.to_datetime(t.data[n][col])>pd.Timestamp(day)).any(),n+' の基準日より後の実績を除外してください')

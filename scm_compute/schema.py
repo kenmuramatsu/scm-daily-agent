@@ -22,9 +22,9 @@ SCHEMA = {
     "f_resource_capacity": ("resource_id", "period_start", "period_end", "available_capacity", "maintenance_capacity_loss", "capacity_status"),
     "m_customer_qualification": ("qualification_id", "customer_id", "ship_to_location_id", "item_id", "application", "approved_location_id", "approved_route_id", "approved_material_id", "approved_supplier_id", "quality_spec_id", "approval_status"),
     "m_sales_contract": ("contract_id", "customer_id", "item_id", "sales_channel_id", "contract_price", "currency", "min_supply_qty", "contract_period", "delivery_lead_time", "price_revision_condition", "penalty_condition"),
-    "f_demand_forecast": ("forecast_version", "customer_id", "item_id", "sales_channel_id", "ship_to_location_id", "period_start", "forecast_qty", "forecast_lower_qty", "forecast_upper_qty", "forecast_created_at"),
+    "f_demand_forecast": ("forecast_version", "customer_id", "item_id", "sales_channel_id", "ship_to_location_id", "period_start", "forecast_qty", "forecast_lower_qty", "forecast_upper_qty", "forecast_created_at", "forecast_basis"),
     "f_inventory": ("snapshot_at", "item_id", "location_id", "lot_id", "on_hand_qty", "reserved_qty", "inventory_status", "expiry_date", "route_id", "origin_location_id"),
-    "f_sales_order": ("sales_order_line_id", "customer_id", "item_id", "contract_id", "sales_channel_id", "ship_to_location_id", "order_qty", "delivered_qty", "requested_delivery_date", "promised_delivery_date", "unit_price", "currency", "status"),
+    "f_sales_order": ("sales_order_line_id", "customer_id", "item_id", "contract_id", "sales_channel_id", "ship_to_location_id", "order_qty", "delivered_qty", "requested_delivery_date", "promised_delivery_date", "unit_price", "currency", "status", "consumes_forecast"),
     "f_purchase_order": ("purchase_order_line_id", "sourcing_id", "item_id", "order_qty", "received_qty", "order_date", "expected_arrival_date", "unit_price", "currency", "status"),
     "f_production_order": ("production_order_id", "route_id", "item_id", "location_id", "planned_qty", "completed_qty", "planned_start_at", "planned_end_at", "status"),
     "f_production_operation": ("production_order_id", "operation_instance_id", "operation_id", "planned_start_at", "planned_end_at", "actual_start_at", "actual_end_at", "remaining_qty", "status"),
@@ -77,7 +77,7 @@ class Tables:
         self.data={k: (v.copy() if isinstance(v,pd.DataFrame) else pd.DataFrame(v)) for k,v in data.items()}
     @classmethod
     def from_directory(cls,path):
-        return cls({p.stem:pd.read_csv(p, dtype={c:"string" for c in pd.read_csv(p,nrows=0).columns if c.endswith("_id") or c=="lot_id"}) for p in Path(path).glob("*.csv")})
+        return cls({p.stem:pd.read_csv(p, dtype={c:"string" for c in pd.read_csv(p,nrows=0).columns if c.endswith("_id") or c in ("lot_id", "forecast_version")}, keep_default_na=False, na_values=[""]) for p in Path(path).glob("*.csv")})
     def frame(self,name,required=()):
         if name not in self.data: raise DataError(f"Missing table: {name}")
         d=self.data[name]

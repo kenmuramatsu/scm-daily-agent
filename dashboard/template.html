@@ -601,7 +601,8 @@ function detail(c){
  <div><div class="muted">${c.label}比</div><div class="num number ${deltaColor(n==null||r==null?null:n-r)}">${n==null||r==null?'—':sign(n-r)}<small>${safe(ts.unit)}</small></div></div>
  </div>
  ${n==null?`<div class="empty">集計できません（${safe(c.ag(intTerm())[0].coverage[k])}）</div>`:'<div class="chartArea"><svg id="timeChart" class="chartCanvas" aria-label="時系列"></svg></div>'}</section>
- <div class="${k==='sale'?'itemtables':'lower'}">${k==='sale'?table('client'):''}${table('item')}</div>`
+ <div class="${k==='sale'?'itemtables':'lower'}">${k==='sale'?table('client'):''}${table('item')}</div>
+ ${k==='sale'?consumptionPanel():''}`
 }
 function drawTime(c){
  let svg=$('#timeChart');if(!svg)return;

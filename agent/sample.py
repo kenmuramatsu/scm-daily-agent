@@ -47,6 +47,8 @@ def create():
         f['f_inventory']['snapshot_at']=day+'T00:00:00'
         sales=f['f_sales_order'];sales.loc[sales.status=='OPEN',['requested_delivery_date','promised_delivery_date']]='2026-12-24T00:00:00'
         forecast=pd.DataFrame([dict(forecast_version='FC1',customer_id='CA',item_id='A',sales_channel_id='DIRECT',ship_to_location_id='CWH',period_start='2026-12-24',forecast_qty=40,forecast_created_at='2026-12-14',forecast_basis='DELIVERY')])
+        forecast.loc[1]=dict(forecast.iloc[0],customer_id='CB',item_id='B',forecast_qty=50)
+        sales['consumes_forecast']=True
         f['f_demand_forecast']=forecast
         if i==1:f['f_inventory']['on_hand_qty']=25
         if i==2:

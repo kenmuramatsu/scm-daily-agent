@@ -1,2 +1,3 @@
 forecast_version,customer_id,item_id,sales_channel_id,ship_to_location_id,period_start,forecast_qty,forecast_created_at,forecast_basis
 FC1,CA,A,DIRECT,CWH,2026-12-24,48.0,2026-12-14,DELIVERY
+FC1,CB,B,DIRECT,CWH,2026-12-24,50.0,2026-12-14,DELIVERY

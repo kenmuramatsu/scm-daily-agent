@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 from .schema import Tables, DataError, timestamp
+from .consumption import KEY, eligible, firm_orders, reconcile, synthetic
 
 METHODS=("naive","seasonal_naive","linear_trend","croston_sba","mean")
 def _predict(x,h,m,season,alpha=.15):
@@ -24,20 +25,29 @@ def _predict(x,h,m,season,alpha=.15):
 
 def demand_forecast(tables, *, as_of, horizon=8, freq="W-MON", season=4, group_cols=("item_id","customer_id","sales_channel_id","ship_to_location_id"),
                     order_date_col="order_date", min_train=8, max_folds=6, history_start=None, methods=METHODS):
-    """Forecast order intake, not censored shipped volume. Weekly W-MON = week ending Monday; D=daily.
+    """Forecast order intake or gross delivery demand. W-MON ends Monday.
     Only completed historical buckets before as_of; zeros mean observed no orders in those buckets.
     """
     if horizon<1 or season<1 or min_train<2 or max_folds<1 or not methods: raise DataError("Invalid forecast parameters")
-    t=Tables(tables);d=t.frame("f_sales_order",[*group_cols,order_date_col,"order_qty","status"]).copy()
+    t=Tables(tables).as_of(as_of);d=t.frame("f_sales_order",[*group_cols,order_date_col,"order_qty","status"]).copy()
     at=timestamp(as_of).normalize()
-    d[order_date_col]=pd.to_datetime(d[order_date_col]); d=d[(d[order_date_col]<at)&~d.status.astype(str).str.upper().isin(["CANCELLED","CANCELED","FORECAST"])]
-    if "order_date" in d and order_date_col!="order_date": d=d[pd.to_datetime(d.order_date)<at]
+    delivery = order_date_col == "requested_delivery_date"
+    if delivery and not d.empty:
+        d = firm_orders(d, as_of)
+        d = d[eligible(d)].copy()
+        d["order_qty"] = d.eligible_qty
+    elif not d.empty:
+        d = d[~synthetic(d) & ~d.status.astype(str).str.upper().isin(["CANCELLED", "CANCELED"])].copy()
+    d[order_date_col] = pd.to_datetime(d[order_date_col], format="mixed")
+    d = d[d[order_date_col] < at]
+    if "order_date" in d and order_date_col != "order_date":
+        d = d[pd.to_datetime(d.order_date, format="mixed") < at]
     if (d.order_qty<0).any() or not np.isfinite(d.order_qty).all():raise DataError("Nonnegative finite order_qty required")
     preds=[]; scores=[]
     if d.empty:return {"forecast":pd.DataFrame(),"backtest":pd.DataFrame(),"notes":["No usable order history"]}
     # All bucket labels are actual period ends; no partial final period.
     period=at.to_period(freq); last=period.start_time-pd.Timedelta(days=1)
-    future_start=period if at==period.start_time else period+1
+    future_start=period if delivery or at==period.start_time else period+1
     future=pd.period_range(future_start,future_start+horizon-1,freq=freq)
     for key,g in d.groupby(list(group_cols),dropna=False):
         key=key if isinstance(key,tuple) else (key,)
@@ -65,24 +75,18 @@ def demand_forecast(tables, *, as_of, horizon=8, freq="W-MON", season=4, group_c
             preds.append({**dict(zip(group_cols,key)),"forecast_version":f"{at.date()}_{freq}","period_start":p.start_time.date().isoformat(),
                 "period_end":p.end_time.date().isoformat(),"forecast_qty":float(v),"forecast_lower_qty":max(0,float(v+lo)) if np.isfinite(lo) else None,
                 "forecast_upper_qty":max(0,float(v+hi)) if np.isfinite(hi) else None,"forecast_created_at":at.isoformat(),"model":m,"history_periods":len(x),"forecast_basis":"DELIVERY" if order_date_col=="requested_delivery_date" else "ORDER_INTAKE"})
-    return {"forecast":pd.DataFrame(preds),"backtest":pd.DataFrame(scores),"notes":["Rolling-origin MAE model selection, WAPE for reporting; intervals are empirical residual ranges, not guaranteed coverage.",
-            "Order date forecasts order intake; lead time/desired delivery date transformation and order consumption are separate.",
+    result = pd.DataFrame(preds)
+    if delivery and not result.empty:
+        result = net_forecast(result, t.frame("f_sales_order"), group_cols=group_cols, freq=freq, as_of=as_of)
+    return {"forecast":result,"backtest":pd.DataFrame(scores),"notes":["Rolling-origin MAE model selection, WAPE for reporting; intervals are empirical residual ranges, not guaranteed coverage.",
+            "DELIVERY forecasts are gross. Use unconsumed_forecast_qty for incremental demand and remaining_demand_qty for open plus incremental demand.",
             "Missing historical source periods must not be imputed as zero unless completeness confirmed. Cancellation treatment may bias historical decision-time forecasts."]}
 
-def net_forecast(forecast,orders, *, group_cols=("item_id","customer_id","sales_channel_id","ship_to_location_id"), freq="W-MON", order_date_col="requested_delivery_date"):
-    """Consume forecast with open orders by same keys+period. Only apply to delivery-demand forecast, not raw order-intake forecast."""
-    f=pd.DataFrame(forecast).copy();o=pd.DataFrame(orders).copy()
-    if f.empty:return f
-    if f.duplicated(list(group_cols)+["period_start"]).any():raise DataError("Select one forecast version")
-    f["_period"]=pd.to_datetime(f.period_start).dt.to_period(freq)
-    if o.empty: f["open_order_qty"]=0
-    else:
-        o=o[~o.status.astype(str).str.upper().isin(["CANCELLED","CANCELED","CLOSED","COMPLETE","COMPLETED","DELIVERED"])]
-        o["_period"]=pd.to_datetime(o[order_date_col]).dt.to_period(freq)
-        o["open_order_qty"]=(o.order_qty-o.delivered_qty).clip(lower=0)
-        f=f.merge(o.groupby(list(group_cols)+["_period"],dropna=False).open_order_qty.sum().reset_index(),on=list(group_cols)+["_period"],how="left",validate="one_to_one")
-        f["open_order_qty"]=f.open_order_qty.fillna(0)
-    f["unconsumed_forecast_qty"]=(f.forecast_qty-f.open_order_qty).clip(lower=0);return f.drop(columns="_period")
+def net_forecast(forecast, orders, *, group_cols=KEY, freq="W-MON",
+                 order_date_col="requested_delivery_date", as_of=None):
+    """Return gross, consumed, residual and remaining delivery demand per key."""
+    return reconcile(forecast, orders, group_cols=group_cols, freq=freq,
+                     order_date_col=order_date_col, as_of=as_of)[0]
 
 def forecast_demand_orders(tables, *, forecast_version, as_of, freq="W-MON", shortage_penalty_per_unit=0.0, group_cols=("item_id","customer_id","sales_channel_id","ship_to_location_id")):
     """Convert a selected DELIVERY-demand forecast into synthetic incremental order lines, after consuming confirmed demand.
@@ -91,12 +95,12 @@ def forecast_demand_orders(tables, *, forecast_version, as_of, freq="W-MON", sho
     t=Tables(tables).as_of(as_of);f=t.frame("f_demand_forecast",["forecast_version","period_start","forecast_qty",*group_cols])
     f=f[f.forecast_version==forecast_version].copy()
     if f.empty:raise DataError("Unknown/empty forecast_version")
-    if "forecast_created_at" in f and (pd.to_datetime(f.forecast_created_at)>timestamp(as_of)).any():raise DataError("Forecast not available as of decision time")
+    if "forecast_created_at" not in f:raise DataError("Missing forecast_created_at")
     if "forecast_basis" in f and not f.forecast_basis.eq("DELIVERY").all():raise DataError("Use DELIVERY forecasts only")
     if "forecast_basis" not in f:raise DataError("Explicit forecast_basis=DELIVERY required")
     if any(pd.isna(f[c]).any() for c in group_cols):raise DataError("Delivery forecast needs all customer/item/channel/ship-to IDs")
     orders=t.frame("f_sales_order")
-    net=net_forecast(f,orders,group_cols=group_cols,freq=freq)
+    net=net_forecast(f,orders,group_cols=group_cols,freq=freq,as_of=as_of)
     contracts=t.rows("m_sales_contract",["contract_id","customer_id","item_id","sales_channel_id","contract_price","currency"])
     rows=[]
     for i,r in net.iterrows():

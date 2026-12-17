@@ -25,7 +25,8 @@
 - m_cost_rate: 変動費のみ、対応組合せは ROUTE/BATCH, OPERATION/BATCH, RESOURCE/UNIT, ITEM/UNIT_DAY（保管）, ITEM/DISPOSAL_UNIT（期限廃棄）。cost_target_idは該当ID。調達単価及び輸送費は各経路マスターを使用。重複レートを入れない。未対応変動費は警告し計算対象外。固定費・埋没費用・既存在庫の簿価・契約固定額を利益と混同しない。
 - m_changeover: resource_id,from_item_id,to_item_id,changeover_time(h),changeover_cost。単一設備小規模順序付け関数で使用。登録なしの異品目遷移は不可。MILPへは直接取り込まない。
 - f_execution_event: event_typeはPURCHASE_RECEIPT/RECEIPT/GOODS_RECEIPT、CONSUME/MATERIAL_CONSUMPTION、PRODUCE/PRODUCTION_OUTPUT、OPERATION_COMPLETE等に統一。order_idは発注明細・製造実行を対応付けるID。歩留まりは投入量と対象製品産出量の比（すべて同じ質量基準）。最終受入実績を完全受入POと紐づけて調達全体LTを推定。
-- f_demand_forecast: 同一キー×期間×版に1行。forecast_basis=DELIVERY の予測のみ疑似受注生成。order-intake予測と配送需要を混同しない。net_forecastは一版のみ。過去の完了期間に限定し、顧客／販路／納入先別。観測されなかった期間が欠測かゼロ需要かは入力者が保証する。
+- [予測消込](予測消込.md) はSilverから集計と受注明細の2表を毎日生成する。f_sales_order.consumes_forecast は省略時に全件対象。false は受注残のまま計画に含め、通常需要の学習と消込から除外する。
+- f_demand_forecast: 消込前の総量。同一キー×期間×版に1行。forecast_basis=DELIVERY の予測のみ疑似受注生成。order-intake予測と配送需要を混同しない。net_forecastは一版のみ。統計モデルの学習は過去の完了期間に限定し、顧客／品目／販路／納入先別に行う。観測されなかった期間が欠測かゼロ需要かは入力者が保証する。
 - m_location/m_party: ID整合・メタ情報のため保持。地理・サプライヤー階層・外部リスクは自動推論しない。
 
 ## 能力・コスト・リスク評価の範囲

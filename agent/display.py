@@ -20,6 +20,23 @@ def brief(out,r):
     for k,name in [('month','月末'),('year','年度末')]:
         d=r['periods'][k];previous=amount(d['vs_previous']['profit']) if 'vs_previous' in d else '比較なし'
         content.append(f"|{name}|{amount(d['proposal']['profit'])}|{amount(d['vs_baseline']['profit'])}|{previous}|")
+    fc = r.get("forecast_consumption", {})
+    if fc.get("rows"):
+        content += ["", "## 顧客別の予測消込", "",
+                    f"納入希望日基準、単位 {u}。残需要順に {len(fc['rows'])} 件 / 全 {fc['count']} 件。", "",
+                    "|顧客・品目|期間末|元の予測|補正後|消込量|消込率|予測超過|受注残|未消込予測|残需要|",
+                    "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        for v in fc["rows"]:
+            rate = v["consumption_rate"]
+            label = f"{v['customer']}・{v['product']}（{v['sales_channel_id']} / {v['ship_to_location_id']}）"
+            row = [label, v["period_end"], v["silver_forecast_qty"], v["forecast_qty"],
+                   v["consumed_qty"] if v["has_forecast"] else None,
+                   f"{100*rate:.1f}%" if rate is not None else None, v["excess_order_qty"],
+                   v["open_order_qty"], v["unconsumed_forecast_qty"] if v["has_forecast"] else None,
+                   v["remaining_demand_qty"]]
+            content.append("|" + "|".join(fmt(x).replace("|","&#124;").replace("\n"," ") for x in row) + "|")
+        content += ["", "残需要 ＝ 受注残 ＋ 未消込予測。納入済み分も消込済み。補正後は外部情報を反映した試算。",
+                    "[全件](f_forecast_consumption.csv) ・ [受注明細別](f_forecast_consumption_detail.csv)"]
     content+=['','## 変化と試算根拠','']
     for ev in r['events']:
         value=amount(sum(ev['impact'].values())) if 'impact' in ev else '未算定'

@@ -269,7 +269,7 @@ def optimize_network(tables, *, as_of, horizon_days=14, shortage_penalty=1000.0,
         if number(r,"safety_stock_qty",0)>0 and value(r,"safety_stock_penalty") is not None:
             v=model.var(("safety_shortfall",it,lo,date(d)),cost=number(r,"safety_stock_penalty"))
             model.constraint({**row,v:1},lo=number(r,"safety_stock_qty"))
-    for k in set(usage)|set(fixed_use):
+    for k in sorted(set(usage) | set(fixed_use)):
         model.constraint(usage[k],hi=capacity[k]-fixed_use[k])
     if len(model.names)>max_variables: raise DataError(f"Model {len(model.names)} variables exceeds limit; scope plants/items/horizon")
     if not model.names: return {"status":"empty","warnings":warnings,"summary":{"variables":0}}
@@ -290,6 +290,9 @@ def optimize_network(tables, *, as_of, horizon_days=14, shortage_penalty=1000.0,
     meta["summary"].update(max_constraint_violation=violation,max_integrality_error=int_error,max_bound_violation=bound_error)
     if max(violation,int_error,bound_error)>1e-5:
         meta["status"]="invalid_incumbent"; return meta
+    # HiGHS can return e.g. -3e-13 on a nonnegative shipment. Keep the raw
+    # feasibility tests above, remove only negative floating-point noise.
+    x = [0.0 if lo == 0 and -1e-9 < v < 0 else v for v, lo in zip(x, model.lb)]
     meta["summary"]["objective_value"]=-float(result.fun)
     meta["summary"]["objective_definition"]="sales revenue minus controllable modeled costs and shortage/late/safety penalties"
     table=defaultdict(list)

@@ -8,6 +8,18 @@
 - **[日次の判断資料](companies/demo/results/2026-12-17/brief.md)** で試算根拠を確認。
 - 別企業で利用する場合は、フォルダ全体と取引データ・資料をファイル操作、Python実行が可能なAIに渡し、**[01_AIへの依頼文.txt](01_AIへの依頼文.txt)** の文章を送る。新しい会社フォルダで作業する。手順は [AGENTS.md](AGENTS.md) を参照。
 
+## 顧客別の予測消込
+
+```bash
+python run.py forecast --company demo --date 2026-12-17 --customer CA
+```
+
+顧客・品目・販路・納入先・納入希望期間別に、確定受注と納入済み分を総予測から消し込みます。最適化へ追加するのは未消込分だけです。上のコマンドでは外部補正前の会社予測と統計予測を別々に確認できます。
+
+日次デモの東都電子は外部補正後の予測48 t、受注40 t、追加需要8 t。西部工材は予測50 t、受注60 t、追加需要0 tです。販売画面と日次資料に内訳を表示します。
+
+[計算方法と入力条件](docs/予測消込.md) ・ [顧客別の集計](companies/demo/results/2026-12-17/f_forecast_consumption.csv) ・ [受注明細別の消込](companies/demo/results/2026-12-17/f_forecast_consumption_detail.csv)
+
 ## 再計算
 
 Python 3.11〜3.12。展開したフォルダに移動し、仮想環境のPythonから実行する。デモの再計算では外部通信は行わない。
@@ -43,7 +55,7 @@ python scm_plan_validator.py --self-test
 |scm_plan_validator.py|計算エンジンから独立した制約検証|
 |decision_os|判断カタログ、候補選定と承認ルール、承認・実行証跡・評価の履歴|
 |dashboard|HTML生成用テンプレートと対応案画面。閲覧は results 内の dashboard.html を使用|
-|templates|Silver 26表、Gold 6表、台帳、証拠、各種設定例|
+|templates|Silver 26表、予測消込の派生2表、Gold 6表、台帳、証拠、各種設定例|
 |companies/demo|3日分のSilver、当初計画、日々の会社見通し、外部情報、実行結果|
 |operations|日次ジョブ、PowerShell・cronの例、Spark出力用アダプター|
 |tests・docs|テスト、テーブル定義、各計算手法、制約条件、運用仕様|

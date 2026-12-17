@@ -1,11 +1,12 @@
 import os, tempfile, platform
 import numpy, scipy
 from .external import assess
+from .consumption import consumption_ledger, highlights, write_ledger, verify_consumption, statistical_forecast
 from .exposure import exposure
 from .signals import detect,describe_change,external_event,reachable
 from .gold import *
 from .display import render,brief
-from scm_compute import demand_forecast,lead_time_profile,yield_profile,monte_carlo_inventory
+from scm_compute import lead_time_profile,yield_profile,monte_carlo_inventory
 def explain(old,new,ctx,changes):
     """Sequential replacement of changed input tables at constant as-of date."""
     day,cfg,policy,_=ctx
@@ -46,7 +47,7 @@ def explain(old,new,ctx,changes):
 def diagnostic(t,day,cfg):
     res={}
     for k,fn in [('lead_time',lambda:lead_time_profile(t,as_of=day)['profile']),
-                 ('forecast',lambda:demand_forecast(t,as_of=day,horizon=3,order_date_col='requested_delivery_date'))]:
+                 ('forecast',lambda:statistical_forecast(t,day,cfg))]:
         try:res[k]=jsonable(fn())
         except (ValueError,KeyError,TypeError) as e:res[k]={'unavailable':str(e)}
     for it in cfg.get('yield_items',[]):
@@ -79,14 +80,15 @@ def run(org,day):
         check(old['run_id']==run_id,'同日版が存在し入力又はコードが異なります。別検証環境で比較してください')
         check(old['outputs']=={k:v for k,v in hashes(dest).items() if k!='manifest.json'},'出力ファイル変更を検出')
         return dest
-    diff=detect(t0,t,day,cfg['horizon_days'])
+    silver=t  # external trials operate on copies
+    diff=detect(t0,t,day,cfg['horizon_days'],cfg['forecast_freq'])
     events=explain(t0,t,ctx,diff)
     concentration=exposure(t,day)
     regular=solve(t,ctx);before_external=regular['summary'].copy()
     used=set()
     for key,(w,a) in sorted(signals.items()):
         temp=Tables(t)
-        ev,note=external_event(temp,day,cfg['horizon_days'],w,a,diff,used)
+        ev,note=external_event(temp,day,cfg['horizon_days'],w,a,diff,used,cfg['forecast_freq'])
         if note:ev['note']=note
         else:
             # An infeasible external trial is escalated, never interpreted as zero impact.
@@ -112,6 +114,9 @@ def run(org,day):
     ords={r['sales_order_line_id']:r for r in prepare(t,cfg,policy,day,s['actions'])[0].rows('f_sales_order')}
     parties={r['party_id']:r['party_name'] for r in t.rows('m_party')}
     products={r['item_id']:r['item_name'] for r in t.rows('m_item')}
+    diagnostics=diagnostic(silver,day,cfg)
+    net,lines=consumption_ledger(t0,silver,t,day,cfg,diagnostics)
+    report['forecast_consumption']=highlights(net,parties,products)
     for service in report['service_by_order']:
         order=ords[service['sales_order_line_id']]
         service.update(customer=parties.get(order['customer_id'],order['customer_id']),product=products.get(order['item_id'],order['item_id']))
@@ -124,7 +129,8 @@ def run(org,day):
         export(out/'exposure.csv',concentration,['side','party_id','party_name','item_id','period_from','period_to','observed_order_amount_jpy','share_within_item','open_quantity','approved_supplier_count'])
         save(out/'config.json',settings);save(out/'evidence.json',evidence)
         save(out/'internal_changes.json',diff);save(out/'report.json',report)
-        save(out/'diagnostics.json',diagnostic(t,day,cfg))
+        save(out/'diagnostics.json',diagnostics)
+        write_ledger(out,net,lines)
         save(out/'validation.json',chosen['audit']);save(out/'solution.json',chosen['plan'])
         save(out/'standard_solution.json',regular['plan'])
         export(out/'portfolio.csv',table)
@@ -144,6 +150,7 @@ def run(org,day):
         render(out,gold,report);brief(out,report)
         args=prepare(t,cfg,policy,day,s['actions'])[0]
         args.to_directory(out/'audit_input')
+        verify_consumption(out,args,day,cfg)
         check(all(ready(f,d,cfg)==s0 for f,d,s0 in zip(paths,[prev,day],stamps)),'実行中に入力が変更されました')
         save(out/'manifest.json',dict(manifest,outputs=hashes(out),run_id=run_id))
         out.rename(dest)
@@ -155,5 +162,8 @@ def verify(dest):
     t=Tables.from_directory(dest/'audit_input')
     validation=validate_plan(t,read(dest/'solution.json'),as_of=report['day'],horizon_days=cfg['horizon_days'],**report['fixed'])
     check(validation['passed'],'独立再検証失敗 '+str(validation['violations'][:2]))
-    return dict(state=report['state'],checks=validation['summary']['check_count'],verified=True)
+    result=dict(state=report['state'],checks=validation['summary']['check_count'],verified=True)
+    if 'forecast_consumption' in report:
+        result['forecast_buckets']=verify_consumption(dest,t,report['day'],cfg)
+    return result
 

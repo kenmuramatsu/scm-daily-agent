@@ -34,11 +34,11 @@ def sample_tables(as_of="2026-12-17", horizon_days=14):
     for cust,it,rid,qty,price in [("CA","A","RA",40,30),("CB","B","RB",50,24)]:
         add("m_customer_qualification",qualification_id="Q"+it,customer_id=cust,item_id=it,ship_to_location_id="CWH",approved_location_id="P1",approved_route_id=rid,approval_status="APPROVED")
         add("m_sales_contract",contract_id="K"+it,customer_id=cust,item_id=it,sales_channel_id="DIRECT",contract_price=price,currency="JPY",min_supply_qty=0)
-        add("f_sales_order",sales_order_line_id="SO"+it,customer_id=cust,item_id=it,contract_id="K"+it,sales_channel_id="DIRECT",ship_to_location_id="CWH",order_qty=qty,delivered_qty=0,order_date=start.isoformat(),requested_delivery_date=(start+pd.Timedelta(days=5)).isoformat(),promised_delivery_date=(start+pd.Timedelta(days=5)).isoformat(),unit_price=price,currency="JPY",status="OPEN")
+        add("f_sales_order",consumes_forecast=True,sales_order_line_id="SO"+it,customer_id=cust,item_id=it,contract_id="K"+it,sales_channel_id="DIRECT",ship_to_location_id="CWH",order_qty=qty,delivered_qty=0,order_date=start.isoformat(),requested_delivery_date=(start+pd.Timedelta(days=5)).isoformat(),promised_delivery_date=(start+pd.Timedelta(days=5)).isoformat(),unit_price=price,currency="JPY",status="OPEN")
         for j in range(20):
             day=start-pd.Timedelta(days=(20-j)*7)
             vol=qty+(j%4-1)*5
-            add("f_sales_order",sales_order_line_id=f"H{it}{j}",customer_id=cust,item_id=it,sales_channel_id="DIRECT",ship_to_location_id="CWH",order_qty=vol,delivered_qty=vol,order_date=day.isoformat(),requested_delivery_date=(day+pd.Timedelta(days=2)).isoformat(),promised_delivery_date=(day+pd.Timedelta(days=2)).isoformat(),unit_price=price,currency="JPY",status="CLOSED")
+            add("f_sales_order",consumes_forecast=True,sales_order_line_id=f"H{it}{j}",customer_id=cust,item_id=it,sales_channel_id="DIRECT",ship_to_location_id="CWH",order_qty=vol,delivered_qty=vol,order_date=day.isoformat(),requested_delivery_date=(day+pd.Timedelta(days=2)).isoformat(),promised_delivery_date=(day+pd.Timedelta(days=2)).isoformat(),unit_price=price,currency="JPY",status="CLOSED")
     add("f_inventory",snapshot_at=start.isoformat(),item_id="R",location_id="P1",lot_id="L-R",on_hand_qty=20,reserved_qty=0,inventory_status="AVAILABLE")
     # Completed history only, no remaining commitments.
     for j in range(6):

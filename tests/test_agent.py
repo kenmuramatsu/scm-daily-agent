@@ -23,6 +23,18 @@ class Daily(unittest.TestCase):
         self.assertEqual(r['selected']['audit'],'PASS')
         self.assertTrue(verify(self.dest)['verified'])
         self.assertTrue(all(i.get('checks',0)>0 for i in r['scenarios']))
+    def test_daily_consumption(self):
+        by_customer={r["customer_id"]:r for r in self.report["forecast_consumption"]["rows"]}
+        a,b=by_customer["CA"],by_customer["CB"]
+        self.assertEqual([a[k] for k in ("silver_forecast_qty","forecast_qty","consumed_qty","unconsumed_forecast_qty")],[40,48,40,8])
+        self.assertEqual([a[k] for k in ("stat_forecast_qty","stat_unconsumed_qty")],[50,10])
+        self.assertEqual((b["remaining_demand_qty"],b["excess_order_qty"]),(60,10))
+        self.assertEqual(len(records(self.dest/"f_forecast_consumption_detail.csv")),2)
+        extra=[r for r in self.report["service_by_order"] if r["sales_order_line_id"].startswith("FORECAST:")]
+        self.assertEqual([r["demand"] for r in extra],[8])
+        self.assertEqual(self.report["normal"]["firm_demand"],100)
+        self.assertIn("顧客別の予測消込",(self.dest/"brief.md").read_text(encoding="utf8"))
+        self.assertEqual(verify(self.dest)["forecast_buckets"],2)
     def test_gold(self):
         g=read(self.dest/'gold.json')
         self.assertEqual(len(g['g_event']),8);self.assertEqual(len(g['g_action']),2)

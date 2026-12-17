@@ -19,3 +19,22 @@ function choices(){
  <div class="tablewrap"><table><thead><tr><th>区分</th><th>日付</th><th>対象</th><th>品目</th><th class="r">通常</th><th class="r">対応後</th><th class="r">増減</th></tr></thead>
  <tbody>${a.operations.map(o=>`<tr><td>${({purchase:'調達',production:'生産',transfer:'移送',delivery:'納入'})[o.type]}</td><td>${safe(o.order_date||o.start_date||o.departure_date||o.date)}</td><td>${safe(o.sourcing_id||o.variant_id||o.lane_id||o.sales_order_line_id)}</td><td>${safe(o.item_id)}</td><td class="r">${float(o.before)}</td><td class="r">${float(o.after)}</td><td class="num r ${deltaColor(o.change)}">${sign(o.change)}</td></tr>`).join('')}</tbody></table></div></section>`
 }
+
+function consumptionPanel(){
+ const a=report(), info=a?.forecast_consumption;
+ if(!info?.count)return '';
+ const rows=info.rows.filter(r=>(!S.selection.it||S.selection.it===r.item_id)&&(!S.selection.cu||S.selection.cu===r.customer_id));
+ const qty=v=>'<td class="num r">'+float(v)+'</td>';
+ const head=info.rows.length<info.count?'残需要上位 '+info.rows.length+' 件 / 全 '+info.count+' 件':'全 '+info.count+' 件';
+ return `<section class="panel lower" id="consumption"><div class="tableHead spread wrap">
+ <div class="row wrap"><h2>顧客別の予測消込</h2><small>${safe(a.unit)}　${safe(a.day)} ～ ${safe(a.end)}</small></div>
+ <small>${head}　納入希望日基準</small></div>
+ <div class="tablewrap"><table><thead><tr><th>顧客・品目</th><th>期間末</th><th class="r">元の予測</th><th class="r">補正後</th><th class="r">消込量</th><th class="r">消込率</th><th class="r">予測超過</th><th class="r">受注残</th><th class="r">未消込予測</th><th class="r">残需要</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><td class="txt">${safe(r.customer)}　${safe(r.product)}<br><small>${safe(r.sales_channel_id)} / ${safe(r.ship_to_location_id)}</small></td><td>${safe(r.period_end)}</td>
+ ${qty(r.silver_forecast_qty)}${qty(r.forecast_qty)}${qty(r.has_forecast?r.consumed_qty:null)}
+ <td class="num r">${r.consumption_rate==null?'—':fmt(100*r.consumption_rate,1)+'%'}</td>
+ <td class="num r ${r.excess_order_qty>0?'down':''}">${float(r.excess_order_qty)}</td>
+ ${qty(r.open_order_qty)}${qty(r.has_forecast?r.unconsumed_forecast_qty:null)}<td class="num r"><b>${float(r.remaining_demand_qty)}</b></td></tr>`).join('')}</tbody></table></div>
+ ${rows.length?'':'<p class="empty">表示対象に該当する明細がありません。</p>'}
+ <div class="tableHead"><small>残需要 ＝ 受注残 ＋ 未消込予測　　消込量には納入済みの対象数量を含みます。補正後は外部情報を反映した試算です。</small></div></section>`;
+}

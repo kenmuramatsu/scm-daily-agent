@@ -34,9 +34,11 @@ def prepare(raw,cfg,policy,day,selected):
         else:raise ValueError('未対応の対応手段 '+a['type'])
     if len(t.data['f_demand_forecast']):
         versions=t.data['f_demand_forecast'].forecast_version.dropna().unique()
-        check(len(versions)==1,'明示的に1版の需要予測を選択')
+        check(not t.data['f_demand_forecast'].forecast_version.isna().any() and len(versions)==1,'明示的に1版の需要予測を選択')
         extra=forecast_demand_orders(t,forecast_version=versions[0],as_of=day,freq=cfg['forecast_freq'])['synthetic_orders']
         if not extra.empty:
+            if 'consumes_forecast' in t.data['f_sales_order']:
+                extra['consumes_forecast']=False
             t.data['f_sales_order']=pd.concat([t.data['f_sales_order'],extra],ignore_index=True)
     return t,sum(fees)
 def economic_rows(t,p,day,cfg,fee,fixed):

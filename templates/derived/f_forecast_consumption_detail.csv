@@ -1,0 +1,1 @@
+﻿as_of,forecast_version,customer_id,item_id,sales_channel_id,ship_to_location_id,period_start,period_end,sales_order_line_id,requested_delivery_date,open_order_qty,delivered_qty,eligible_qty,excluded_qty,consumed_qty
